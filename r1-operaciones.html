@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<style>body.r1-discreet .r1-private,body.r1-discreet .r1-private * {visibility:hidden!important} body.r1-discreet input,body.r1-discreet textarea,body.r1-discreet select {color:transparent!important;text-shadow:none!important} body.r1-discreet .fixed {visibility:hidden!important} body.r1-discreet [title] {pointer-events:none} body.r1-discreet [data-private] {visibility:hidden!important}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Misiones · TEST NAS</title>
@@ -72,6 +73,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
+    import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=29';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
     import { R1FinanceReport } from './r1-finance-report.mjs?v=26';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
@@ -1832,11 +1834,12 @@
         setCompletionNoteInput('');
       };
 
+      const selectGlobalMission = (m) => { setCreatorTab('missions'); setStatusFilter('ALL'); setMonthFilter('ALL'); setWorkerFilter('ALL'); setTagFilter('ALL'); setPaymentFilter('ALL'); setSearchQuery(''); setTimeout(() => document.getElementById('mission-'+m.id)?.scrollIntoView({behavior:'smooth',block:'center'}),150); };
       const handleDeleteMission = async () => {
         if (IS_TEST_GITHUB) {
           if (!r1.isManaged(missionToDelete)) { showToast('Actualiza para cargar la misión desde el servicio.'); return; }
-          try { await r1.mutate('delete', missionToDelete, {}); setMissionToDelete(null); showToast('✅ Operación confirmada. Consulta el resultado en el panel R1.'); }
-          catch (_) { showToast('⚠️ Revisa el resultado de R1 antes de repetir.'); }
+          try { await improvementCall(authUser,{action:'trash',missionId:missionToDelete.id,expectedRevision:missionToDelete.r1Revision}); setMissionToDelete(null); await r1.load(); showToast('✅ Misión en papelera. Recuperable durante 30 días.'); }
+          catch (e) { showToast('⚠️ '+e.message); }
           return;
         }
         if (!missionToDelete) return;
@@ -1965,7 +1968,7 @@
           const colorMeta = getTagColorMeta(tagObj.color);
           return (
             <span key={tId} className={`px-2 py-0.5 rounded text-[10px] font-bold border flex items-center gap-1 ${colorMeta.badgeClass}`}>
-              <Tag className="w-2.5 h-2.5" /> {tagObj.name}
+              <Tag className="w-2.5 h-2.5" /> <span className="r1-private">{tagObj.name}</span>
             </span>
           );
         });
@@ -2116,7 +2119,7 @@
                                 {n.title}
                               </span>
                             </div>
-                            <p className="text-slate-200 text-[11px] leading-relaxed break-words">{n.message}</p>
+                            <p className="text-slate-200 text-[11px] leading-relaxed break-words"><span className="r1-private">{n.message}</span></p>
                             <span className="text-[10px] text-slate-500 block">{formatAddedDate(n.createdAt)}</span>
                           </div>
                         </div>
@@ -2171,20 +2174,21 @@
                   </button>
                 )}
                 <span className="text-xs font-extrabold text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded border border-emerald-500/20">
-                  Tu Pago: ${formatMoney(m.workerPayUSD)} USD
+                  Tu Pago: $<span className="r1-private">{formatMoney(m.workerPayUSD)}</span> USD
                 </span>
               </div>
             </div>
 
             <div>
               <div className="flex items-center gap-1.5 flex-wrap mb-1.5">{renderMissionTags(m)}</div>
-              <h3 className="text-base font-extrabold text-white">{m.missionTitle}</h3>
-              <p className="text-xs text-slate-300 mt-1">Cliente: <strong className="text-white">{m.clientName}</strong></p>
+              <h3 className="text-base font-extrabold text-white"><span className="r1-private">{m.missionTitle}</span></h3>
+              <p className="text-xs text-slate-300 mt-1">Cliente: <strong className="text-white"><span className="r1-private">{m.clientName}</span></strong></p>
             </div>
 
+            <MissionNotes authUser={authUser} mission={m} />
             {renderMissionChecklistBlock(m)}
 
-            {IS_TEST_GITHUB ? <R1CredentialCard r1={r1} mission={m} /> : (
+            {IS_TEST_GITHUB ? <div className="r1-private"><R1CredentialCard r1={r1} mission={m} /></div> : (
             <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
               <div className="flex items-center justify-between text-xs text-slate-400">
                 <span>Credenciales ({m.loginMethod || 'Kabam ID'})</span>
@@ -2193,11 +2197,11 @@
                 </button>
               </div>
               <div className="bg-slate-900 p-2.5 rounded-lg flex items-center justify-between text-xs">
-                <span className="font-mono text-slate-200 break-all">{m.accountUser || 'Sin usuario'}</span>
+                <span className="font-mono text-slate-200 break-all"><span className="r1-private">{m.accountUser || 'Sin usuario'}</span></span>
                 <button onClick={() => copyToClipboard(m.accountUser, 'Usuario')} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-200 font-bold shrink-0 ml-2">Copiar</button>
               </div>
               <div className="bg-slate-900 p-2.5 rounded-lg flex items-center justify-between text-xs">
-                <span className="font-mono text-amber-300 break-all">{visibleCredentials[m.id] ? (decryptPassword(m.accountPass) || 'Sin contraseña') : '••••••••••••'}</span>
+                <span className="font-mono text-amber-300 break-all"><span className="r1-private">{visibleCredentials[m.id] ? (decryptPassword(m.accountPass) || 'Sin contraseña') : '••••••••••••'}</span></span>
                 <button onClick={() => copyToClipboard(decryptPassword(m.accountPass), 'Contraseña')} className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 rounded text-slate-200 font-bold shrink-0 ml-2">Copiar</button>
               </div>
             </div>
@@ -2205,7 +2209,7 @@
 
             {m.instructions && (
               <div className="bg-indigo-950/40 p-3 rounded-xl border border-indigo-500/30 text-xs text-slate-200">
-                <strong>Instrucciones:</strong> {m.instructions}
+                <strong>Instrucciones:</strong> <span className="r1-private">{m.instructions}</span>
               </div>
             )}
 
@@ -2319,7 +2323,7 @@
               </div>
               <div className="flex-1 min-w-0">
                 <div className="text-xs font-extrabold text-amber-300">{liveBannerAlert.title}</div>
-                <p className="text-xs text-white mt-0.5 line-clamp-2">{liveBannerAlert.message}</p>
+                <p className="text-xs text-white mt-0.5 line-clamp-2"><span className="r1-private">{liveBannerAlert.message}</span></p>
               </div>
               <button
                 type="button"
@@ -2348,10 +2352,10 @@
                 <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex items-center justify-between shadow-lg">
                   <div className="flex items-center gap-3">
                     <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${getWorkerColorMeta(currentIsolatedWorker?.color).gradient} flex items-center justify-center font-extrabold text-white text-sm shadow`}>
-                      {currentIsolatedWorker?.name?.slice(0, 2).toUpperCase() || 'W'}
+                      <span className="r1-private">{currentIsolatedWorker?.name?.slice(0, 2).toUpperCase() || 'W'}</span>
                     </div>
                     <div>
-                      <h2 className="font-extrabold text-white text-base">{currentIsolatedWorker?.name}</h2>
+                      <h2 className="font-extrabold text-white text-base"><span className="r1-private">{currentIsolatedWorker?.name}</span></h2>
                       <p className="text-xs text-slate-400">{currentIsolatedWorker?.specialty}</p>
                     </div>
                   </div>
@@ -2415,15 +2419,15 @@
                                 {renderMissionTags(m)}
                               </div>
                               <span className={`px-2 py-0.5 rounded text-xs font-extrabold ${isPaid ? 'bg-slate-800 text-slate-300' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'}`}>
-                                ${formatMoney(displayPay)} USD {isPaid ? '(Ya Liquidado)' : '(Pendiente de cobro)'}
+                                $<span className="r1-private">{formatMoney(displayPay)}</span> USD {isPaid ? '(Ya Liquidado)' : '(Pendiente de cobro)'}
                               </span>
                             </div>
                             <div>
-                              <h4 className="font-extrabold text-white text-sm">{m.missionTitle}</h4>
-                              <p className="text-xs text-slate-400 mt-0.5">Cliente: <strong className="text-slate-200">{m.clientName}</strong></p>
+                              <h4 className="font-extrabold text-white text-sm"><span className="r1-private">{m.missionTitle}</span></h4>
+                              <p className="text-xs text-slate-400 mt-0.5">Cliente: <strong className="text-slate-200"><span className="r1-private">{m.clientName}</span></strong></p>
                             </div>
                             {m.completionNotes && (
-                              <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs text-slate-300"><span className="text-slate-400 font-bold">Nota al finalizar:</span> {m.completionNotes}</div>
+                              <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800 text-xs text-slate-300"><span className="text-slate-400 font-bold">Nota al finalizar:</span> <span className="r1-private">{m.completionNotes}</span></div>
                             )}
                           </div>
                         );
@@ -2450,9 +2454,9 @@
                             <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">{currentMonthMissions.length} completadas este mes</span>
                           </div>
                           <div>
-                            <div className="text-3xl font-extrabold text-white">${formatMoney(currentMonthEarnedUSD)} <span className="text-sm font-normal text-slate-400">USD</span></div>
+                            <div className="text-3xl font-extrabold text-white">$<span className="r1-private">{formatMoney(currentMonthEarnedUSD)}</span> <span className="text-sm font-normal text-slate-400">USD</span></div>
                             {totalPendingAllMonthsUSD !== currentMonthEarnedUSD && (
-                              <p className="text-xs text-amber-300 font-bold mt-1">Total acumulado sin liquidar (incluyendo meses previos): ${formatMoney(totalPendingAllMonthsUSD)} USD</p>
+                              <p className="text-xs text-amber-300 font-bold mt-1">Total acumulado sin liquidar (incluyendo meses previos): $<span className="r1-private">{formatMoney(totalPendingAllMonthsUSD)}</span> USD</p>
                             )}
                             <p className="text-xs text-slate-400 mt-1">Saldo pendiente de cobro</p>
                           </div>
@@ -2465,7 +2469,7 @@
                         currentIsolatedWorker.paidHistory.map((h, i) => (
                           <div key={i} className="bg-slate-900 border border-slate-800 p-3.5 rounded-xl flex items-center justify-between text-xs">
                             <div><span className="font-bold text-white">{h.month}</span><p className="text-slate-400">{h.missionsCount} misiones</p></div>
-                            <span className="font-extrabold text-emerald-400">${formatMoney(h.amountPaidUSD)} USD (Pagado)</span>
+                            <span className="font-extrabold text-emerald-400">$<span className="r1-private">{formatMoney(h.amountPaidUSD)}</span> USD (Pagado)</span>
                           </div>
                         ))
                       ) : (
@@ -2505,7 +2509,7 @@
                       <Users className="w-4 h-4 text-indigo-400" /> Mercs ({workers.length})
                       {totalPendingAllWorkersUSD > 0 && (
                         <span className="px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold">
-                          ${formatMoney(totalPendingAllWorkersUSD)}
+                          $<span className="r1-private">{formatMoney(totalPendingAllWorkersUSD)}</span>
                         </span>
                       )}
                     </button>
@@ -2530,12 +2534,14 @@
                     <span>👥 Gestión de Mercs</span>
                     {totalPendingAllWorkersUSD > 0 && (
                       <span className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold ${creatorTab === 'workers' ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-500/20 text-emerald-300'}`}>
-                        ${formatMoney(totalPendingAllWorkersUSD)}
+                        $<span className="r1-private">{formatMoney(totalPendingAllWorkersUSD)}</span>
                       </span>
                     )}
                   </button>
                 </div>
 
+                {isCreatorSession && <AdminTools authUser={authUser} missions={missions} workers={workers} onSelect={selectGlobalMission} />}
+                {isCreatorSession && creatorTab === 'missions' && <MissionUtilities authUser={authUser} missions={missions} onSelect={selectGlobalMission} onChanged={() => r1.load().catch(e=>showToast(e.message))} />}
                 {creatorTab === 'ranking' ? (
                   <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -2572,16 +2578,16 @@
                                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                     <div className="flex items-center gap-2.5 flex-wrap">
                                       <span className="w-6 h-6 rounded-lg bg-slate-900 border border-slate-800 text-xs font-extrabold text-slate-300 flex items-center justify-center">#{idx + 1}</span>
-                                      <span className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border flex items-center gap-1.5 ${colorMeta.badgeClass}`}><Tag className="w-3 h-3" /> {stat.name}</span>
+                                      <span className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border flex items-center gap-1.5 ${colorMeta.badgeClass}`}><Tag className="w-3 h-3" /> <span className="r1-private">{stat.name}</span></span>
                                       <span className="text-xs font-extrabold text-white">{stat.count} veces</span>
                                       <span className="text-[11px] text-slate-400">({stat.percentage}% del total)</span>
                                     </div>
 
                                     <div className="flex items-center gap-2 text-xs flex-wrap">
-                                      <span className="font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">Ingreso: €{formatMoney(stat.revenueEUR)}</span>
-                                      <span className="font-bold text-rose-400 bg-rose-500/10 px-2 py-1 rounded border border-rose-500/20">Mercs: ${formatMoney(stat.workerCostUSD)}</span>
+                                      <span className="font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">Ingreso: €<span className="r1-private">{formatMoney(stat.revenueEUR)}</span></span>
+                                      <span className="font-bold text-rose-400 bg-rose-500/10 px-2 py-1 rounded border border-rose-500/20">Mercs: $<span className="r1-private">{formatMoney(stat.workerCostUSD)}</span></span>
                                       <span className={`font-extrabold px-2 py-1 rounded border ${stat.netProfitEUR >= 0 ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30'}`}>
-                                        Puro: €{formatMoney(stat.netProfitEUR)}
+                                        Puro: €<span className="r1-private">{formatMoney(stat.netProfitEUR)}</span>
                                       </span>
                                     </div>
                                   </div>
@@ -2704,7 +2710,7 @@
                                       </span>
                                       <div>
                                         <div className="flex items-center gap-2 flex-wrap">
-                                          <span className="font-extrabold text-white text-sm">{client.clientName}</span>
+                                          <span className="font-extrabold text-white text-sm"><span className="r1-private">{client.clientName}</span></span>
                                           <span className="px-2.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/40 text-xs font-extrabold">
                                             {client.count} {client.count === 1 ? 'misión' : 'misiones'}
                                           </span>
@@ -2722,7 +2728,7 @@
                                           )}
                                           {client.clientPhone && (
                                             <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 text-[10px] font-mono">
-                                              📱 {formatPhoneDisplay(client.clientPhone)}
+                                              📱 <span className="r1-private">{formatPhoneDisplay(client.clientPhone)}</span>
                                             </span>
                                           )}
                                           <button
@@ -2767,7 +2773,7 @@
                                         <div className="flex flex-wrap items-center gap-3 mt-0.5">
                                           {client.accountUser && (
                                             <p className="text-[11px] text-slate-400 font-mono">
-                                              {client.loginMethod || 'Kabam ID'}: {client.accountUser}
+                                              {client.loginMethod || 'Kabam ID'}: <span className="r1-private">{client.accountUser}</span>
                                             </p>
                                           )}
                                           {client.lastMissionTitle && (
@@ -2781,13 +2787,13 @@
 
                                     <div className="flex items-center gap-2 text-xs flex-wrap">
                                       <span className="font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">
-                                        Ingreso: €{formatMoney(client.revenueEUR)}
+                                        Ingreso: €<span className="r1-private">{formatMoney(client.revenueEUR)}</span>
                                       </span>
                                       <span className="font-bold text-rose-400 bg-rose-500/10 px-2 py-1 rounded border border-rose-500/20">
-                                        Mercs: ${formatMoney(client.workerCostUSD)}
+                                        Mercs: $<span className="r1-private">{formatMoney(client.workerCostUSD)}</span>
                                       </span>
                                       <span className={`font-extrabold px-2 py-1 rounded border ${client.netProfitEUR >= 0 ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30'}`}>
-                                        Puro: €{formatMoney(client.netProfitEUR)}
+                                        Puro: €<span className="r1-private">{formatMoney(client.netProfitEUR)}</span>
                                       </span>
                                     </div>
                                   </div>
@@ -2848,10 +2854,10 @@
                                     </div>
 
                                     <div className="flex items-center gap-1.5 text-xs flex-wrap">
-                                      <span className="font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">Ingreso: €{formatMoney(c.revenueEUR)}</span>
-                                      <span className="font-bold text-rose-400 bg-rose-500/10 px-2 py-1 rounded border border-rose-500/20">Mercs: ${formatMoney(c.workerCostUSD)}</span>
+                                      <span className="font-extrabold text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded border border-emerald-500/20">Ingreso: €<span className="r1-private">{formatMoney(c.revenueEUR)}</span></span>
+                                      <span className="font-bold text-rose-400 bg-rose-500/10 px-2 py-1 rounded border border-rose-500/20">Mercs: $<span className="r1-private">{formatMoney(c.workerCostUSD)}</span></span>
                                       <span className={`font-extrabold px-2 py-1 rounded border ${c.netProfitEUR >= 0 ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' : 'bg-rose-500/10 text-rose-400 border-rose-500/30'}`}>
-                                        Puro: €{formatMoney(c.netProfitEUR)}
+                                        Puro: €<span className="r1-private">{formatMoney(c.netProfitEUR)}</span>
                                       </span>
                                     </div>
                                   </div>
@@ -2869,13 +2875,13 @@
                         )}
                       </div>
                     </div>
-                    {isCreatorSession && IS_TEST_GITHUB && <R1ClientPortalAdmin authUser={authUser} />}
+                    {isCreatorSession && IS_TEST_GITHUB && <div className="r1-private"><R1ClientPortalAdmin authUser={authUser} /></div>}
                     {isCreatorSession && IS_TEST_GITHUB && (
 <div className="space-y-6">
-                    <R1ReceiptPanel authUser={authUser} />
+                    <div className="r1-private"><R1ReceiptPanel authUser={authUser} /></div>
                     <details className="bg-slate-900 border border-slate-800 rounded-2xl p-4">
                       <summary className="cursor-pointer font-bold text-slate-300">Avisos de las misiones TEST</summary>
-                      <div className="mt-4"><R1DeliveryPanel r1={r1} /></div>
+                      <div className="mt-4"><div className="r1-private"><R1DeliveryPanel r1={r1} /></div></div>
                     </details>
                   </div>
                     )}
@@ -2923,7 +2929,7 @@
                                   <div key={t.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
                                     <div className="flex items-center gap-2 min-w-0 flex-1">
                                       <span className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border flex items-center gap-1.5 truncate ${colorMeta.badgeClass}`}>
-                                        <Tag className="w-3 h-3 shrink-0" /> <span className="truncate">{t.name}</span>
+                                        <Tag className="w-3 h-3 shrink-0" /> <span className="truncate"><span className="r1-private">{t.name}</span></span>
                                       </span>
                                       <span className="text-[11px] text-slate-500 font-bold shrink-0">({countUses} misiones)</span>
                                     </div>
@@ -2990,7 +2996,7 @@
                                   const colorMeta = getTagColorMeta(t.color);
                                   return (
                                     <button key={t.id} type="button" onClick={() => toggleTagInTemplateForm(t.id)} className={`px-2 py-1 rounded-lg text-[11px] font-bold border flex items-center gap-1 transition ${isSelected ? `${colorMeta.badgeClass} ring-2 ring-white/40 shadow` : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'}`}>
-                                      <Tag className="w-2.5 h-2.5" />{t.name}{isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                                      <Tag className="w-2.5 h-2.5" /><span className="r1-private">{t.name}</span>{isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
                                     </button>
                                   );
                                 })}
@@ -3013,8 +3019,8 @@
                               {templates.map(tpl => (
                                 <div key={tpl.id} className="bg-slate-950 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-2">
                                   <div className="min-w-0">
-                                    <div className="font-extrabold text-xs text-amber-300 truncate">⭐ {tpl.name}</div>
-                                    <div className="text-[10px] text-slate-400 truncate">€{formatMoney(tpl.priceTotalEUR)} EUR • {(tpl.checklist || []).length} subtareas</div>
+                                    <div className="font-extrabold text-xs text-amber-300 truncate">⭐ <span className="r1-private">{tpl.name}</span></div>
+                                    <div className="text-[10px] text-slate-400 truncate">€<span className="r1-private">{formatMoney(tpl.priceTotalEUR)}</span> EUR • {(tpl.checklist || []).length} subtareas</div>
                                   </div>
                                   <div className="flex items-center gap-1 shrink-0">
                                     <button onClick={() => { setEditingTemplate(tpl); setTemplateForm({ name: tpl.name, missionTitle: tpl.missionTitle, gameCategory: tpl.gameCategory || 'Exploración de Actos', loginMethod: tpl.loginMethod || 'Kabam ID', instructions: tpl.instructions || '', priceTotalEUR: tpl.priceTotalEUR, workerPayUSD: tpl.workerPayUSD, paymentMethod: tpl.paymentMethod || 'Bizum', tags: tpl.tags || [], checklist: tpl.checklist || [] }); }} className="p-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300" title="Editar"><Edit3 className="w-3.5 h-3.5" /></button>
@@ -3084,7 +3090,8 @@
                       </div>
                     </div>
 
-                    {isCreatorSession && <R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} disabled={!r1.connected || r1.busy || r1.pending} />}
+                    {isCreatorSession && <div className="r1-private"><R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} disabled={!r1.connected || r1.busy || r1.pending} /></div>}
+                    <Profitability authUser={authUser} missions={missions} month={financeSelectedMonth} />
 
                     {/* 4 TARJETAS KPI RESUMEN EJECUTIVO */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3094,7 +3101,7 @@
                           <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400"><Euro className="w-4 h-4" /></span>
                         </div>
                         <div className="text-3xl font-extrabold text-white">
-                          €{formatMoney(financeDashboardStats.totalRevenueEUR)}
+                          €<span className="r1-private">{formatMoney(financeDashboardStats.totalRevenueEUR)}</span>
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
                           <span>{financeDashboardStats.totalMissions} misiones registradas</span>
@@ -3108,11 +3115,11 @@
                           <span className="p-2 rounded-xl bg-rose-500/15 text-rose-400"><DollarSign className="w-4 h-4" /></span>
                         </div>
                         <div className="text-3xl font-extrabold text-rose-400">
-                          ${formatMoney(financeDashboardStats.totalWorkerCostUSD)} <span className="text-xs font-normal text-slate-400">USD</span>
+                          $<span className="r1-private">{formatMoney(financeDashboardStats.totalWorkerCostUSD)}</span> <span className="text-xs font-normal text-slate-400">USD</span>
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
                           <span>Equivalente en Euros:</span>
-                          <span className="text-rose-300 font-bold">≈ €{formatMoney(financeDashboardStats.totalWorkerCostEUR)}</span>
+                          <span className="text-rose-300 font-bold">≈ €<span className="r1-private">{formatMoney(financeDashboardStats.totalWorkerCostEUR)}</span></span>
                         </div>
                       </div>
 
@@ -3124,7 +3131,7 @@
                           </span>
                         </div>
                         <div className="text-3xl font-extrabold text-amber-400">
-                          €{formatMoney(financeDashboardStats.totalNetProfitEUR)}
+                          €<span className="r1-private">{formatMoney(financeDashboardStats.totalNetProfitEUR)}</span>
                         </div>
                         <div className="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden mt-1">
                           <div
@@ -3140,11 +3147,11 @@
                           <span className="p-2 rounded-xl bg-indigo-500/15 text-indigo-400"><TrendingUp className="w-4 h-4" /></span>
                         </div>
                         <div className="text-2xl font-extrabold text-white">
-                          €{formatMoney(financeDashboardStats.avgRevenuePerMission)} <span className="text-xs font-normal text-slate-400">/ misión</span>
+                          €<span className="r1-private">{formatMoney(financeDashboardStats.avgRevenuePerMission)}</span> <span className="text-xs font-normal text-slate-400">/ misión</span>
                         </div>
                         <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1">
                           <span>Beneficio limpio medio:</span>
-                          <span className="text-amber-300 font-extrabold">+€{formatMoney(financeDashboardStats.avgProfitPerMission)} / misión</span>
+                          <span className="text-amber-300 font-extrabold">+€<span className="r1-private">{formatMoney(financeDashboardStats.avgProfitPerMission)}</span> / misión</span>
                         </div>
                       </div>
                     </div>
@@ -3221,10 +3228,10 @@
                           <div className="h-60 flex items-end justify-around gap-3 sm:gap-6 border-b border-slate-800 pb-3 relative">
                             {/* Líneas guía horizontales de fondo */}
                             <div className="absolute inset-x-0 top-0 border-t border-dashed border-slate-800/70 pointer-events-none flex justify-end">
-                              <span className="text-[10px] text-slate-600 -mt-4">€{formatMoney(financeDashboardStats.maxChartVal)}</span>
+                              <span className="text-[10px] text-slate-600 -mt-4">€<span className="r1-private">{formatMoney(financeDashboardStats.maxChartVal)}</span></span>
                             </div>
                             <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-slate-800/50 pointer-events-none flex justify-end">
-                              <span className="text-[10px] text-slate-600 -mt-4">€{formatMoney(Math.round(financeDashboardStats.maxChartVal / 2))}</span>
+                              <span className="text-[10px] text-slate-600 -mt-4">€<span className="r1-private">{formatMoney(Math.round(financeDashboardStats.maxChartVal / 2))}</span></span>
                             </div>
 
                             {financeDashboardStats.chartSeries.map((item) => {
@@ -3247,9 +3254,9 @@
                                       <span>{item.month}</span>
                                       <span className="text-indigo-400">{item.missionCount} mis.</span>
                                     </div>
-                                    <div className="text-emerald-400 font-bold">Ingresos: €{formatMoney(item.revenueEUR)}</div>
-                                    <div className="text-rose-400 font-bold">Mercs: ${formatMoney(item.workerCostUSD)} (≈ €{formatMoney(item.workerCostEUR)})</div>
-                                    <div className="text-amber-300 font-extrabold">Puro: €{formatMoney(item.netProfitEUR)} ({item.margin}%)</div>
+                                    <div className="text-emerald-400 font-bold">Ingresos: €<span className="r1-private">{formatMoney(item.revenueEUR)}</span></div>
+                                    <div className="text-rose-400 font-bold">Mercs: $<span className="r1-private">{formatMoney(item.workerCostUSD)}</span> (≈ €<span className="r1-private">{formatMoney(item.workerCostEUR)}</span>)</div>
+                                    <div className="text-amber-300 font-extrabold">Puro: €<span className="r1-private">{formatMoney(item.netProfitEUR)}</span> ({item.margin}%)</div>
                                   </div>
 
                                   {/* Contenedor de las barras del mes */}
@@ -3347,7 +3354,7 @@
                             </svg>
                             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
                               <span className="text-[10px] font-bold uppercase text-slate-400">Total Cobrado</span>
-                              <span className="text-base font-extrabold text-white">€{formatMoney(financeDashboardStats.totalRevenueEUR)}</span>
+                              <span className="text-base font-extrabold text-white">€<span className="r1-private">{formatMoney(financeDashboardStats.totalRevenueEUR)}</span></span>
                               <span className="text-[10px] font-extrabold text-rose-400 mt-0.5">{financeDashboardStats.bizum.sharePct}% Bizum</span>
                             </div>
                           </div>
@@ -3365,12 +3372,12 @@
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-slate-400">Ingresos: <strong className="text-rose-300">€{formatMoney(financeDashboardStats.bizum.revenueEUR)}</strong></span>
-                              <span className="text-slate-400">Mercs: <strong className="text-slate-200">${formatMoney(financeDashboardStats.bizum.costUSD)}</strong></span>
+                              <span className="text-slate-400">Ingresos: <strong className="text-rose-300">€<span className="r1-private">{formatMoney(financeDashboardStats.bizum.revenueEUR)}</span></strong></span>
+                              <span className="text-slate-400">Mercs: <strong className="text-slate-200">$<span className="r1-private">{formatMoney(financeDashboardStats.bizum.costUSD)}</span></strong></span>
                             </div>
                             <div className="pt-1 border-t border-rose-500/20 flex items-center justify-between text-xs">
                               <span className="font-extrabold text-amber-300">Beneficio Puro Bizum:</span>
-                              <span className="font-extrabold text-amber-400">€{formatMoney(financeDashboardStats.bizum.profitEUR)}</span>
+                              <span className="font-extrabold text-amber-400">€<span className="r1-private">{formatMoney(financeDashboardStats.bizum.profitEUR)}</span></span>
                             </div>
                           </div>
 
@@ -3384,12 +3391,12 @@
                               </span>
                             </div>
                             <div className="flex items-center justify-between text-xs">
-                              <span className="text-slate-400">Ingresos: <strong className="text-blue-300">€{formatMoney(financeDashboardStats.paypal.revenueEUR)}</strong></span>
-                              <span className="text-slate-400">Mercs: <strong className="text-slate-200">${formatMoney(financeDashboardStats.paypal.costUSD)}</strong></span>
+                              <span className="text-slate-400">Ingresos: <strong className="text-blue-300">€<span className="r1-private">{formatMoney(financeDashboardStats.paypal.revenueEUR)}</span></strong></span>
+                              <span className="text-slate-400">Mercs: <strong className="text-slate-200">$<span className="r1-private">{formatMoney(financeDashboardStats.paypal.costUSD)}</span></strong></span>
                             </div>
                             <div className="pt-1 border-t border-blue-500/20 flex items-center justify-between text-xs">
                               <span className="font-extrabold text-amber-300">Beneficio Puro PayPal:</span>
-                              <span className="font-extrabold text-amber-400">€{formatMoney(financeDashboardStats.paypal.profitEUR)}</span>
+                              <span className="font-extrabold text-amber-400">€<span className="r1-private">{formatMoney(financeDashboardStats.paypal.profitEUR)}</span></span>
                             </div>
                           </div>
                         </div>
@@ -3425,21 +3432,21 @@
                               <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-2.5">
                                   <div className={`w-8 h-8 rounded-lg bg-gradient-to-br ${wColor.gradient} flex items-center justify-center font-extrabold text-white text-xs`}>
-                                    {wb.name.slice(0, 2).toUpperCase()}
+                                    <span className="r1-private">{wb.name.slice(0, 2).toUpperCase()}</span>
                                   </div>
                                   <div>
-                                    <h4 className="font-extrabold text-white text-xs">{wb.name}</h4>
+                                    <h4 className="font-extrabold text-white text-xs"><span className="r1-private">{wb.name}</span></h4>
                                     <span className="text-[10px] text-slate-400">{wb.missionsCount} completadas</span>
                                   </div>
                                 </div>
                                 <span className="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-xs font-extrabold">
-                                  Puro: €{formatMoney(wb.netEUR)}
+                                  Puro: €<span className="r1-private">{formatMoney(wb.netEUR)}</span>
                                 </span>
                               </div>
 
                               <div className="flex items-center justify-between text-[11px] text-slate-400">
-                                <span>Facturado: <strong className="text-emerald-400">€{formatMoney(wb.generatedEUR)}</strong></span>
-                                <span>Pagado/Coste: <strong className="text-rose-400">${formatMoney(wb.costUSD)}</strong></span>
+                                <span>Facturado: <strong className="text-emerald-400">€<span className="r1-private">{formatMoney(wb.generatedEUR)}</span></strong></span>
+                                <span>Pagado/Coste: <strong className="text-rose-400">$<span className="r1-private">{formatMoney(wb.costUSD)}</span></strong></span>
                               </div>
 
                               <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
@@ -3492,10 +3499,10 @@
 
                               <div className="space-y-1.5">
                                 <div className="text-2xl font-extrabold text-emerald-400">
-                                  €{formatMoney(data.totalEUR)} <span className="text-xs font-normal text-slate-400">Ingresos</span>
+                                  €<span className="r1-private">{formatMoney(data.totalEUR)}</span> <span className="text-xs font-normal text-slate-400">Ingresos</span>
                                 </div>
                                 <div className="text-base font-bold text-rose-400">
-                                  ${formatMoney(data.totalUSDWorkerCost)} <span className="text-xs font-normal text-slate-400">Coste Mercs</span>
+                                  $<span className="r1-private">{formatMoney(data.totalUSDWorkerCost)}</span> <span className="text-xs font-normal text-slate-400">Coste Mercs</span>
                                 </div>
 
                                 <div className="pt-2.5 border-t border-slate-800 mt-1 flex items-center justify-between">
@@ -3503,7 +3510,7 @@
                                     BENEFICIO PURO ({marginPct}%):
                                   </span>
                                   <span className={`text-xl font-extrabold ${data.netProfitEUR >= 0 ? 'text-amber-400' : 'text-rose-500'}`}>
-                                    €{formatMoney(data.netProfitEUR)}
+                                    €<span className="r1-private">{formatMoney(data.netProfitEUR)}</span>
                                   </span>
                                 </div>
                               </div>
@@ -3527,15 +3534,15 @@
                                     <div className="space-y-1 text-xs">
                                       <div className="flex items-center justify-between">
                                         <span className="text-slate-400">Ingresos:</span>
-                                        <span className="font-extrabold text-rose-300">€{formatMoney(data.bizum.revenueEUR)}</span>
+                                        <span className="font-extrabold text-rose-300">€<span className="r1-private">{formatMoney(data.bizum.revenueEUR)}</span></span>
                                       </div>
                                       <div className="flex items-center justify-between">
                                         <span className="text-slate-400">Coste Mercs:</span>
-                                        <span className="font-bold text-slate-300">${formatMoney(data.bizum.workerCostUSD)}</span>
+                                        <span className="font-bold text-slate-300">$<span className="r1-private">{formatMoney(data.bizum.workerCostUSD)}</span></span>
                                       </div>
                                       <div className="pt-1.5 border-t border-rose-500/25 flex items-center justify-between">
                                         <span className="text-[11px] font-extrabold text-amber-300">Puro Bizum:</span>
-                                        <span className="font-extrabold text-amber-400">€{formatMoney(data.bizum.netProfitEUR)}</span>
+                                        <span className="font-extrabold text-amber-400">€<span className="r1-private">{formatMoney(data.bizum.netProfitEUR)}</span></span>
                                       </div>
                                     </div>
                                   </div>
@@ -3553,15 +3560,15 @@
                                     <div className="space-y-1 text-xs">
                                       <div className="flex items-center justify-between">
                                         <span className="text-slate-400">Ingresos:</span>
-                                        <span className="font-extrabold text-blue-300">€{formatMoney(data.paypal.revenueEUR)}</span>
+                                        <span className="font-extrabold text-blue-300">€<span className="r1-private">{formatMoney(data.paypal.revenueEUR)}</span></span>
                                       </div>
                                       <div className="flex items-center justify-between">
                                         <span className="text-slate-400">Coste Mercs:</span>
-                                        <span className="font-bold text-slate-300">${formatMoney(data.paypal.workerCostUSD)}</span>
+                                        <span className="font-bold text-slate-300">$<span className="r1-private">{formatMoney(data.paypal.workerCostUSD)}</span></span>
                                       </div>
                                       <div className="pt-1.5 border-t border-blue-500/25 flex items-center justify-between">
                                         <span className="text-[11px] font-extrabold text-amber-300">Puro PayPal:</span>
-                                        <span className="font-extrabold text-amber-400">€{formatMoney(data.paypal.netProfitEUR)}</span>
+                                        <span className="font-extrabold text-amber-400">€<span className="r1-private">{formatMoney(data.paypal.netProfitEUR)}</span></span>
                                       </div>
                                     </div>
                                   </div>
@@ -3591,7 +3598,7 @@
                         </div>
                         <div className="bg-slate-950 border border-emerald-500/40 px-4 py-2.5 rounded-xl flex items-center gap-3 shrink-0">
                           <span className="text-xs font-bold text-slate-400">Total Pendiente Global:</span>
-                          <span className="text-lg font-extrabold text-emerald-400">${formatMoney(totalPendingAllWorkersUSD)} USD</span>
+                          <span className="text-lg font-extrabold text-emerald-400">$<span className="r1-private">{formatMoney(totalPendingAllWorkersUSD)}</span> USD</span>
                         </div>
                       </div>
 
@@ -3607,10 +3614,10 @@
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex items-center gap-3">
                                   <div className={`w-9 h-9 rounded-lg bg-gradient-to-br ${wColor.gradient} flex items-center justify-center font-bold text-white text-xs shadow`}>
-                                    {w.name.slice(0, 2).toUpperCase()}
+                                    <span className="r1-private">{w.name.slice(0, 2).toUpperCase()}</span>
                                   </div>
                                   <div>
-                                    <h4 className="font-bold text-white text-sm">{w.name}</h4>
+                                    <h4 className="font-bold text-white text-sm"><span className="r1-private">{w.name}</span></h4>
                                     <p className="text-xs text-slate-400">{workerCompletedPending.length} misiones pendientes de cobro</p>
                                   </div>
                                 </div>
@@ -3619,7 +3626,7 @@
                               <div className="bg-slate-900 p-3 rounded-lg flex items-center justify-between border border-slate-800/80">
                                 <span className="text-xs text-slate-400">Pendiente:</span>
                                 <span className={`text-lg font-extrabold ${hasPending ? 'text-emerald-400' : 'text-slate-500'}`}>
-                                  ${formatMoney(pendingUSD)} USD
+                                  $<span className="r1-private">{formatMoney(pendingUSD)}</span> USD
                                 </span>
                               </div>
 
@@ -3632,7 +3639,7 @@
                                     : 'bg-slate-800 text-slate-500 cursor-not-allowed'
                                 }`}
                               >
-                                <CreditCard className="w-4 h-4" /> Registrar liquidación (${formatMoney(pendingUSD)})
+                                <CreditCard className="w-4 h-4" /> Registrar liquidación ($<span className="r1-private">{formatMoney(pendingUSD)}</span>)
                               </button>
                             </div>
                           );
@@ -3661,11 +3668,11 @@
                               <div className="flex items-start justify-between gap-2">
                                 <div className="flex items-center gap-3">
                                   <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${wColor.gradient} flex items-center justify-center font-extrabold text-white text-sm shadow`}>
-                                    {w.name.slice(0, 2).toUpperCase()}
+                                    <span className="r1-private">{w.name.slice(0, 2).toUpperCase()}</span>
                                   </div>
                                   <div>
-                                    <h4 className="font-extrabold text-white text-sm">{w.name}</h4>
-                                    <p className="text-[11px] text-slate-400 font-mono">{w.email}</p>
+                                    <h4 className="font-extrabold text-white text-sm"><span className="r1-private">{w.name}</span></h4>
+                                    <p className="text-[11px] text-slate-400 font-mono"><span className="r1-private">{w.email}</span></p>
                                     <span className="inline-block mt-0.5 px-2 py-0.5 rounded text-[10px] font-bold bg-slate-800 text-indigo-300">{w.specialty || 'Mercenario'}</span>
                                   </div>
                                 </div>
@@ -3707,7 +3714,7 @@
                                 </div>
                                 <div className="bg-slate-950 border border-slate-800 rounded-xl p-2.5">
                                   <span className="text-[10px] text-slate-400 block">Ganado Histórico</span>
-                                  <span className="text-sm font-extrabold text-white">${formatMoney(stats.totalHistoricalUSD)}</span>
+                                  <span className="text-sm font-extrabold text-white">$<span className="r1-private">{formatMoney(stats.totalHistoricalUSD)}</span></span>
                                 </div>
                               </div>
                             </div>
@@ -3728,7 +3735,7 @@
                                     [...(w.paidHistory || [])].reverse().map((h, i) => (
                                       <div key={i} className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[11px]">
                                         <span className="text-slate-300 truncate">{h.month} ({h.missionsCount} mis.)</span>
-                                        <span className="font-extrabold text-emerald-400 shrink-0 ml-2">${formatMoney(h.amountPaidUSD)}</span>
+                                        <span className="font-extrabold text-emerald-400 shrink-0 ml-2">$<span className="r1-private">{formatMoney(h.amountPaidUSD)}</span></span>
                                       </div>
                                     ))
                                   ) : (
@@ -3741,8 +3748,8 @@
                         );
                       })}
                     </div>
-                    {isCreatorSession && <R1WorkerRanking authUser={authUser} missions={missions} workers={workers} />}
-                    {isCreatorSession && <R1MissionCalendar authUser={authUser} missions={missions} workers={workers} />}
+                    {isCreatorSession && <div className="r1-private"><R1WorkerRanking authUser={authUser} missions={missions} workers={workers} /></div>}
+                    {isCreatorSession && <div className="r1-private"><R1MissionCalendar authUser={authUser} missions={missions} workers={workers} /></div>}
                   </div>
                 ) : (
                   /* ========================================================================= */
@@ -3812,7 +3819,7 @@
                         <select value={workerFilter} onChange={(e) => setWorkerFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
                           <option value="ALL">🥷 Todos los Mercenarios</option>
                           <option value="unassigned">⚠️ Sin asignar</option>
-                          {workers.map(w => <option key={w.id} value={w.id}>🥷 {w.name}</option>)}
+                          {workers.map(w => <option key={w.id} value={w.id}>🥷 {loadLabel(w,missions)}</option>)}
                         </select>
 
                         <select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
@@ -3840,7 +3847,7 @@
                           const netEUR = (Number(m.priceTotalEUR) || 0) - ((Number(displayWorkerPay) || 0) * 0.92);
 
                           return (
-                            <div key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
+                            <div id={"mission-"+m.id} key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
                               m.status === 'En Progreso' ? 'border-amber-500/50' : m.status === 'En Pausa' ? 'border-cyan-500/40' : m.status === 'Completada' ? 'border-emerald-500/30' : 'border-slate-800'
                             }`}>
                               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -3884,7 +3891,7 @@
                                   <button
                                     onClick={() => setMissionToDelete(m)}
                                     className="p-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white"
-                                    title="Eliminar Misión"
+                                    title="Mover a papelera"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
                                   </button>
@@ -3893,12 +3900,12 @@
 
                               <div>
                                 <div className="flex items-center gap-1.5 flex-wrap mb-1.5">{renderMissionTags(m)}</div>
-                                <h3 className="text-base font-extrabold text-white">{m.missionTitle}</h3>
+                                <h3 className="text-base font-extrabold text-white"><span className="r1-private">{m.missionTitle}</span></h3>
                                 <div className="flex items-center gap-2 flex-wrap mt-1 text-xs text-slate-300">
-                                  <span>Cliente: <strong className="text-white">{m.clientName}</strong></span>
+                                  <span>Cliente: <strong className="text-white"><span className="r1-private">{m.clientName}</span></strong></span>
                                   {(m.clientPhone || m.clientContact) && (
                                     <span className="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/20 text-[10px] font-mono">
-                                      📱 {formatPhoneDisplay(m.clientPhone || m.clientContact)}
+                                      📱 <span className="r1-private">{formatPhoneDisplay(m.clientPhone || m.clientContact)}</span>
                                     </span>
                                   )}
                                   {effectiveMs > 0 && (
@@ -3909,13 +3916,14 @@
                                 </div>
                               </div>
 
-                              {isCreatorSession && IS_TEST_GITHUB && <R1MissionHistory authUser={authUser} mission={m} />}
+                              {isCreatorSession && IS_TEST_GITHUB && <div className="r1-private"><R1MissionHistory authUser={authUser} mission={m} /></div>}
+                              {isCreatorSession && <MissionNotes authUser={authUser} mission={m} />}
 
                               {!isCompactView && (
                                 <>
                                   {renderMissionChecklistBlock(m)}
 
-                                  {IS_TEST_GITHUB ? <R1CredentialCard r1={r1} mission={m} /> : (
+                                  {IS_TEST_GITHUB ? <div className="r1-private"><R1CredentialCard r1={r1} mission={m} /></div> : (
                                   <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2 text-xs">
                                     <div className="flex items-center justify-between text-slate-400">
                                       <span>Acceso ({m.loginMethod || 'Kabam ID'})</span>
@@ -3925,11 +3933,11 @@
                                     </div>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                                       <div className="bg-slate-900 p-2 rounded-lg flex items-center justify-between">
-                                        <span className="font-mono text-slate-200 truncate">{m.accountUser || 'Sin usuario'}</span>
+                                        <span className="font-mono text-slate-200 truncate"><span className="r1-private">{m.accountUser || 'Sin usuario'}</span></span>
                                         <button onClick={() => copyToClipboard(m.accountUser, 'Usuario')} className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[10px] font-bold ml-2 shrink-0">Copiar</button>
                                       </div>
                                       <div className="bg-slate-900 p-2 rounded-lg flex items-center justify-between">
-                                        <span className="font-mono text-amber-300 truncate">{isPassVisible ? (decryptPassword(m.accountPass) || 'Sin clave') : '••••••••••'}</span>
+                                        <span className="font-mono text-amber-300 truncate"><span className="r1-private">{isPassVisible ? (decryptPassword(m.accountPass) || 'Sin clave') : '••••••••••'}</span></span>
                                         <button onClick={() => copyToClipboard(decryptPassword(m.accountPass), 'Contraseña')} className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 rounded text-[10px] font-bold ml-2 shrink-0">Copiar</button>
                                       </div>
                                     </div>
@@ -3938,7 +3946,7 @@
 
                                   {m.instructions && (
                                     <div className="bg-indigo-950/30 border border-indigo-500/20 rounded-xl p-2.5 text-xs text-slate-300">
-                                      <strong className="text-indigo-300">Notas:</strong> {m.instructions}
+                                      <strong className="text-indigo-300">Notas:</strong> <span className="r1-private">{m.instructions}</span>
                                     </div>
                                   )}
                                 </>
@@ -3948,13 +3956,13 @@
                               <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                 <div className="flex items-center gap-2 text-xs flex-wrap">
                                   <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-extrabold">
-                                    Cobro: €{formatMoney(m.priceTotalEUR)}
+                                    Cobro: €<span className="r1-private">{formatMoney(m.priceTotalEUR)}</span>
                                   </span>
                                   <span className="px-2 py-1 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 font-bold">
-                                    Merc: ${formatMoney(displayWorkerPay)} {m.isPaidToWorker ? '(Pagado)' : ''}
+                                    Merc: $<span className="r1-private">{formatMoney(displayWorkerPay)}</span> {m.isPaidToWorker ? '(Pagado)' : ''}
                                   </span>
                                   <span className="px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-extrabold">
-                                    Puro: €{formatMoney(netEUR)}
+                                    Puro: €<span className="r1-private">{formatMoney(netEUR)}</span>
                                   </span>
                                 </div>
 
@@ -3967,7 +3975,7 @@
                                     }`}
                                   >
                                     <option value="unassigned">⚠️ Sin asignar</option>
-                                    {workers.map(w => <option key={w.id} value={w.id}>🥷 {w.name}</option>)}
+                                    {workers.map(w => <option key={w.id} value={w.id}>🥷 {loadLabel(w,missions)}</option>)}
                                   </select>
 
                                   <select
@@ -4049,8 +4057,8 @@
                               className="w-full px-3 py-2 text-left hover:bg-slate-800 flex items-center justify-between gap-2"
                             >
                               <div>
-                                <div className="font-extrabold text-white text-xs">{c.clientName}</div>
-                                <div className="text-[10px] text-slate-400">{c.accountUser || 'Sin cuenta'} • {c.clientPhone || 'Sin móvil'}</div>
+                                <div className="font-extrabold text-white text-xs"><span className="r1-private">{c.clientName}</span></div>
+                                <div className="text-[10px] text-slate-400"><span className="r1-private">{c.accountUser || 'Sin cuenta'}</span> • <span className="r1-private">{c.clientPhone || 'Sin móvil'}</span></div>
                               </div>
                               <span className="text-[10px] font-bold text-amber-300">{c.missionsCount} mis.</span>
                             </button>
@@ -4187,7 +4195,7 @@
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold"
                       >
                         <option value="unassigned">⚠️ Sin asignar</option>
-                        {workers.map(w => <option key={w.id} value={w.id}>🥷 {w.name}</option>)}
+                        {workers.map(w => <option key={w.id} value={w.id}>🥷 {loadLabel(w,missions)}</option>)}
                       </select>
                     </div>
                   </div>
@@ -4208,7 +4216,7 @@
                               selected ? `${cMeta.badgeClass} ring-2 ring-white/30` : 'bg-slate-900 border-slate-800 text-slate-400'
                             }`}
                           >
-                            <Tag className="w-3 h-3" /> {t.name}
+                            <Tag className="w-3 h-3" /> <span className="r1-private">{t.name}</span>
                           </button>
                         );
                       })}
@@ -4344,7 +4352,7 @@
             <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
               <form onSubmit={handleConfirmCompleteMission} className="bg-slate-900 border border-emerald-500/40 rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
                 <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                  <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Finalizar "{completingMission.missionTitle}"
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400" /> Finalizar "<span className="r1-private">{completingMission.missionTitle}</span>"
                 </h3>
                 <p className="text-xs text-slate-300">
                   {IS_TEST_GITHUB ? 'Se completará la misión real y se retirará su credencial. Se generará un aviso si WhatsApp está activado.' : 'Al confirmar, se avisará automáticamente al cliente por WhatsApp y la contraseña se destruirá de la base de datos por seguridad.'}
@@ -4428,9 +4436,9 @@
                 <Trash2 className="w-10 h-10 text-rose-500 mx-auto" />
                 <h3 className="text-base font-extrabold text-white">¿Confirmar eliminación?</h3>
                 <p className="text-xs text-slate-400">
-                  {missionToDelete && `Se eliminará la misión "${missionToDelete.missionTitle}" de ${missionToDelete.clientName}.`}
-                  {workerToDelete && `Se eliminará el perfil del mercenario "${workerToDelete.name}".`}
-                  {tagToDelete && `Se eliminará la etiqueta "${tagToDelete.name}".`}
+                  <span className="r1-private">{missionToDelete && `Se moverá a la papelera durante 30 días la misión "${missionToDelete.missionTitle}" de ${missionToDelete.clientName}.`}</span>
+                  <span className="r1-private">{workerToDelete && `Se eliminará el perfil del mercenario "${workerToDelete.name}".`}</span>
+                  <span className="r1-private">{tagToDelete && `Se eliminará la etiqueta "${tagToDelete.name}".`}</span>
                 </p>
                 <div className="flex gap-2">
                   <button
@@ -4449,7 +4457,7 @@
                     }}
                     className="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white"
                   >
-                    Sí, Eliminar
+                    {missionToDelete ? 'Mover a papelera' : 'Sí, Eliminar'}
                   </button>
                 </div>
               </div>
