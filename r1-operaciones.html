@@ -72,6 +72,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
+    import { R1FinanceReport } from './r1-finance-report.mjs?v=26';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
 
     // This entry point must never fall through to the production write branches.
@@ -3081,6 +3082,8 @@
                         })}
                       </div>
                     </div>
+
+                    {isCreatorSession && <R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} disabled={!r1.connected || r1.busy || r1.pending} />}
 
                     {/* 4 TARJETAS KPI RESUMEN EJECUTIVO */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
