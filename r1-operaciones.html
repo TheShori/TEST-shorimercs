@@ -72,6 +72,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
+    import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
     import { R1FinanceReport } from './r1-finance-report.mjs?v=26';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
 
@@ -3907,6 +3908,8 @@
                                   )}
                                 </div>
                               </div>
+
+                              {isCreatorSession && IS_TEST_GITHUB && <R1MissionHistory authUser={authUser} mission={m} />}
 
                               {!isCompactView && (
                                 <>
