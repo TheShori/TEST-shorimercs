@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<link rel="stylesheet" href="./r1-mobile.css?v=31" />
 <style>body.r1-discreet .r1-private,body.r1-discreet .r1-private * {visibility:hidden!important} body.r1-discreet input,body.r1-discreet textarea,body.r1-discreet select {color:transparent!important;text-shadow:none!important} body.r1-discreet .fixed {visibility:hidden!important} body.r1-discreet [title] {pointer-events:none} body.r1-discreet [data-private] {visibility:hidden!important}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -73,7 +74,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
-    import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=29';
+    import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=31';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
     import { R1FinanceReport } from './r1-finance-report.mjs?v=26';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
@@ -3953,7 +3954,7 @@
                               )}
 
                               {/* Barra inferior de finanzas y reasignación rápida */}
-                              <div className="pt-2 border-t border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                              <div className="pt-2 border-t border-slate-800 flex flex-col justify-between gap-2.5">
                                 <div className="flex items-center gap-2 text-xs flex-wrap">
                                   <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-extrabold">
                                     Cobro: €<span className="r1-private">{formatMoney(m.priceTotalEUR)}</span>
@@ -3966,8 +3967,9 @@
                                   </span>
                                 </div>
 
-                                <div className="flex items-center gap-1.5">
+                                <div className="r1-mission-actions">
                                   <select
+                                    aria-label="Mercenario asignado"
                                     value={m.workerId || 'unassigned'}
                                     onChange={(e) => handleQuickWorkerReassign(m, e.target.value)}
                                     className={`rounded-xl px-2.5 py-1.5 text-xs font-extrabold border focus:outline-none ${
@@ -3975,10 +3977,11 @@
                                     }`}
                                   >
                                     <option value="unassigned">⚠️ Sin asignar</option>
-                                    {workers.map(w => <option key={w.id} value={w.id}>🥷 {loadLabel(w,missions)}</option>)}
+                                    {workers.map(w => <option key={w.id} value={w.id}>🥷 {w.name}</option>)}
                                   </select>
 
                                   <select
+                                    aria-label="Estado de la misión"
                                     value={m.status}
                                     onChange={(e) => handleCreatorQuickStatusChange(m, e.target.value)}
                                     className="bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-200"
@@ -3988,6 +3991,7 @@
                                     <option value="En Pausa">⏸️ En Pausa</option>
                                     <option value="Completada">✓ Completada</option>
                                   </select>
+                                <p className="r1-workload r1-private">{assignedWorker ? loadLabel(assignedWorker,missions) : "Sin mercenario asignado"}</p>
                                 </div>
                               </div>
                             </div>
