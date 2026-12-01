@@ -2542,7 +2542,6 @@
                 </div>
 
                 {isCreatorSession && <AdminTools authUser={authUser} missions={missions} workers={workers} onSelect={selectGlobalMission} />}
-                {isCreatorSession && creatorTab === 'missions' && <MissionUtilities authUser={authUser} missions={missions} onSelect={selectGlobalMission} onChanged={() => r1.load().catch(e=>showToast(e.message))} />}
                 {creatorTab === 'ranking' ? (
                   <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -4005,6 +4004,7 @@
                         <p className="text-xs text-slate-400">Prueba cambiando el estado o creando una nueva misión.</p>
                       </div>
                     )}
+                {isCreatorSession && creatorTab === 'missions' && <MissionUtilities authUser={authUser} missions={missions} onSelect={selectGlobalMission} onChanged={() => r1.load().catch(e=>showToast(e.message))} />}
                   </div>
                 )}
               </div>
