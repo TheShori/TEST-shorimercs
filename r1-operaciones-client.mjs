@@ -1,3 +1,4 @@
+import {countryInfo} from './r1-countries-data.mjs?v=32';
 // TEST only. No credentials, tokens or command bodies are persisted by this module.
 export const NAS_ORIGIN='https://najovisunas.synology.me:18443';
 export const SCOPE='gm_r1_nas_test/local';
@@ -13,7 +14,7 @@ export function money(value){
 }
 export function missionData(f,checklist){
  
- return {clientName:f.clientName.trim(),clientPhone:f.clientPhone||f.clientContact||'',missionTitle:f.missionTitle.trim(),gameCategory:f.gameCategory||'Exploración de Actos',loginMethod:f.loginMethod||'Kabam ID',instructions:f.instructions||'',priority:f.priority||'Normal',workerId:f.workerId||'unassigned',priceTotalEUR:money(f.priceTotalEUR),workerPayUSD:money(f.workerPayUSD),paymentMethod:f.paymentMethod||'Bizum',tags:f.tags||[],checklist:(checklist||[]).map(i=>({id:i.id,text:i.text,done:i.done===true}))};
+ return {...(f.countryCode !== undefined ? {countryCode:f.countryCode} : {}),clientName:f.clientName.trim(),clientPhone:f.clientPhone||f.clientContact||'',missionTitle:f.missionTitle.trim(),gameCategory:f.gameCategory||'Exploración de Actos',loginMethod:f.loginMethod||'Kabam ID',instructions:f.instructions||'',priority:f.priority||'Normal',workerId:f.workerId||'unassigned',priceTotalEUR:money(f.priceTotalEUR),workerPayUSD:money(f.workerPayUSD),paymentMethod:f.paymentMethod||'Bizum',tags:f.tags||[],checklist:(checklist||[]).map(i=>({id:i.id,text:i.text,done:i.done===true}))};
 }
 export function credentialData(mode,f){
  if(['keep','remove'].includes(mode))return {mode};
@@ -46,7 +47,7 @@ export class RehearsalClient{
   try{r=await this.send({action:'list',runId:this.state.runId});}catch(e){if(!this.active||sequence!==this.readSequence)return;throw e;}
   if(!this.active||sequence!==this.readSequence)return;
   if(r.status!=='listed'||r.apiVersion!==VERSION||r.scope!==SCOPE||r.runId!==this.state.runId||!Array.isArray(r.missions)||!r.missions.every(isManaged)||!Array.isArray(r.workers)||!Array.isArray(r.tags))fail('Respuesta de listado no válida.');
-  this.emit({missions:r.missions.map(viewMission),workers:r.workers,tags:r.tags,templates:r.templates||[],notifications:r.notifications||[],automationSettings:r.automationSettings||{},dispatchEnabled:r.dispatchEnabled===true,delivery:r.delivery||[],connected:true,lastUpdated:Date.now(),syncError:''});return r;
+  this.emit({countrySelection:r.countrySelection===true,missions:r.missions.map(viewMission),workers:r.workers,tags:r.tags,templates:r.templates||[],notifications:r.notifications||[],automationSettings:r.automationSettings||{},dispatchEnabled:r.dispatchEnabled===true,delivery:r.delivery||[],connected:true,lastUpdated:Date.now(),syncError:''});return r;
  }
  async sync(){
   if(!this.active||this.syncing||this.state.busy||this.state.pending)return;
@@ -74,7 +75,7 @@ export class RehearsalClient{
   const payload=action==='status'?{status:data.status,completionNotes:data.completionNotes||''}:data;
   return this.execute({action,runId:this.state.runId,requestId:this.uuid(),data:payload,...(mission?{missionId:mission.id,expectedRevision:mission.r1Revision}:{})});
  }
- save(m,f,list,mode){return this.mutate(m?'edit':'create',m,{mission:missionData(f,list),credential:credentialData(mode,f)});}
+ save(m,f,list,mode){if(f.countryCode && countryInfo(f.countryCode).index<0)fail('Selecciona un país válido.');if(this.state.countrySelection!==true){if(f.countryCode)fail('Actualiza el servicio del NAS para guardar el país.');const {countryCode,...legacy}=f;f=legacy;}else if(!m&&!f.countryCode)fail('Selecciona el país del cliente.');return this.mutate(m?'edit':'create',m,{mission:missionData(f,list),credential:credentialData(mode,f)});}
  async batch(action,id,data={}){if(!this.state.connected)fail('Conecta o actualiza el servicio comercial.');const tag=['tagDelete','tagUpdate'].includes(action),entity=(tag?this.state.tags:this.state.workers).find(x=>x.id===id);if(!entity)fail('No existe en la copia de servicio comercial.');
   let selected=this.state.missions.filter(m=>tag?m.tags.includes(id):m.workerId===id);
   if(action==='settle')selected=selected.filter(m=>m.status==='Completada'&&!m.isPaidToWorker&&m.workerPayUSD>0);

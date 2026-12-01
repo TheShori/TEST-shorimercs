@@ -69,7 +69,8 @@
     // WHATSAPP_CENTER_1D7: UI separada, sin escrituras.
 
     // R1_INTEGRATION_TEST: formularios existentes; almacenamiento separado.
-    import { useMissionR1, R1IntegrationBar, R1CredentialCard, R1DeliveryPanel } from './r1-operaciones-ui.js?v=12-nas-whatsapp';
+    import { useMissionR1, R1IntegrationBar, R1CredentialCard, R1DeliveryPanel } from './r1-operaciones-ui.js?v=32-countries';
+    import { CountryPicker, CountryFlag, countryInfo } from './r1-countries.mjs?v=32';
     import { cleanPhoneInput, preparePhoneInput } from './r1-phone-input.mjs?v=19';
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
@@ -266,28 +267,6 @@
 
     // AVISO: COMPATIBILIDAD CON DATOS ANTIGUOS. Base64 + clave en HTML NO es cifrado seguro.
     // No modificar aún este formato: requiere migración de credenciales desde un servidor seguro.
-    const getCountryInfoFromPhone = (phoneStr) => {
-      if (!phoneStr) return { name: 'Desconocido', flag: '❓' };
-      const clean = String(phoneStr).replace(/[^\d]/g, '');
-      if (clean.startsWith('34')) return { name: 'España', flag: 'ES' };
-      if (clean.startsWith('52')) return { name: 'México', flag: 'MX' };
-      if (clean.startsWith('54')) return { name: 'Argentina', flag: 'AR' };
-      if (clean.startsWith('57')) return { name: 'Colombia', flag: 'CO' };
-      if (clean.startsWith('51')) return { name: 'Perú', flag: 'PE' };
-      if (clean.startsWith('56')) return { name: 'Chile', flag: 'CL' };
-      if (clean.startsWith('58')) return { name: 'Venezuela', flag: 'VE' };
-      if (clean.startsWith('1')) return { name: 'Estados Unidos / Canadá', flag: 'US' };
-      if (clean.startsWith('33')) return { name: 'Francia', flag: 'FR' };
-      if (clean.startsWith('44')) return { name: 'Reino Unido', flag: 'GB' };
-      if (clean.startsWith('49')) return { name: 'Alemania', flag: 'DE' };
-      if (clean.startsWith('39')) return { name: 'Italia', flag: 'IT' };
-      if (clean.startsWith('55')) return { name: 'Brasil', flag: 'BR' };
-      if (clean.startsWith('593')) return { name: 'Ecuador', flag: 'EC' };
-      if (clean.startsWith('598')) return { name: 'Uruguay', flag: 'UY' };
-      if (clean.startsWith('503')) return { name: 'El Salvador', flag: 'SV' };
-      return { name: 'Internacional', flag: 'INT' };
-    };
-
     // PERMISOS_WEB_R1_V1: identidad y respuestas ligadas a la sesión actual.
     function linkedActiveWorker(profiles, user) {
       if (!user || !user.uid || !user.email) return null;
@@ -402,7 +381,7 @@
       const [clientSearchQuery, setClientSearchQuery] = useState('');
 
       const [missionForm, setMissionForm] = useState({
-        clientName: '', clientPhone: '', clientContact: '', missionTitle: '', gameCategory: 'Exploración de Actos',
+        clientName: '', clientPhone: '', clientContact: '', countryCode: '', missionTitle: '', gameCategory: 'Exploración de Actos',
         accountUser: '', accountPass: '', loginMethod: 'Kabam ID', instructions: '',
         priority: 'Normal', workerId: 'unassigned', priceTotalEUR: '', workerPayUSD: '',
         paymentMethod: 'Bizum', tags: [], checklist: []
@@ -422,7 +401,7 @@
         if (!IS_TEST_GITHUB || !isMissionModalOpen) return;
         setR1CredentialMode(editingMission ? 'keep' : 'replace');
         setMissionForm(prev => editingMission ? { ...prev, accountUser: '', accountPass: '' } : {
-          ...prev, clientName: '', clientPhone: '', clientContact: '',
+          ...prev, clientName: '', clientPhone: '', clientContact: '', countryCode: '',
           accountUser: '', accountPass: '', priceTotalEUR: '', workerPayUSD: ''
         });
       }, [isMissionModalOpen, editingMission?.id]);
@@ -1045,8 +1024,7 @@
         filteredMissions.forEach(m => {
           const rawName = (m.clientName || '').trim();
           if (!rawName || isExcludedInternalClient(rawName)) return;
-          const phoneVal = m.clientPhone || m.clientContact || '';
-          const cInfo = getCountryInfoFromPhone(phoneVal);
+          const cInfo = countryInfo(m.countryCode);
           const key = cInfo.name;
 
           const rev = Number(m.priceTotalEUR) || 0;
@@ -1055,7 +1033,7 @@
           if (!map.has(key)) {
             map.set(key, {
               countryName: cInfo.name,
-              flag: cInfo.flag,
+              countryCode: cInfo.code,
               count: 0,
               revenueEUR: 0,
               workerCostUSD: 0
@@ -2522,7 +2500,7 @@
                     <button onClick={() => {
                         setEditingMission(null);
                         setNewChecklistItemText('');
-                        setMissionForm({ clientName: '', clientPhone: '', clientContact: '', missionTitle: '', gameCategory: 'Exploración de Actos', accountUser: '', accountPass: '', loginMethod: 'Kabam ID', instructions: '', priority: 'Normal', workerId: workers[0]?.id || 'unassigned', priceTotalEUR: '90', workerPayUSD: '60', paymentMethod: 'Bizum', tags: [], checklist: [] });
+                        setMissionForm({ clientName: '', clientPhone: '', clientContact: '', countryCode: '', missionTitle: '', gameCategory: 'Exploración de Actos', accountUser: '', accountPass: '', loginMethod: 'Kabam ID', instructions: '', priority: 'Normal', workerId: workers[0]?.id || 'unassigned', priceTotalEUR: '90', workerPayUSD: '60', paymentMethod: 'Bizum', tags: [], checklist: [] });
                         setIsMissionModalOpen(true);
                       }} className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30">
                       + Nueva Misión
@@ -2836,7 +2814,7 @@
                               🌍 Ranking de Países de Clientes ({countryAnalytics.totalCountries})
                             </h3>
                             <p className="text-xs text-slate-400 mt-0.5">
-                              Detectado automáticamente por el prefijo telefónico del cliente.
+                              País elegido en cada misión. Puedes asignarlo o corregirlo al editarla.
                             </p>
                           </div>
                         </div>
@@ -2850,7 +2828,7 @@
                                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                                     <div className="flex items-center gap-2.5">
                                       <span className="w-8 h-8 rounded-lg bg-slate-900 border border-slate-800 text-xs font-extrabold text-amber-300 flex items-center justify-center shrink-0">
-                                        {c.flag}
+                                        <CountryFlag code={c.countryCode} />
                                       </span>
                                       <div>
                                         <div className="font-extrabold text-white text-sm">{c.countryName}</div>
@@ -3870,6 +3848,7 @@
                                       setNewChecklistItemText('');
                                       setMissionForm({
                                         clientName: m.clientName || '',
+                                        countryCode: m.countryCode || '',
                                         clientPhone: m.clientPhone || m.clientContact || '',
                                         clientContact: m.clientPhone || m.clientContact || '',
                                         missionTitle: m.missionTitle || '',
@@ -4089,6 +4068,8 @@
                       />
                     </div>
                   </div>
+
+                  <CountryPicker value={missionForm.countryCode || ''} onChange={countryCode => setMissionForm(prev => ({...prev,countryCode}))} required={!editingMission && r1.countrySelection === true} disabled={r1.countrySelection !== true} />
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
