@@ -350,7 +350,7 @@
       const [searchQuery, setSearchQuery] = useState('');
 
       // Estados interactivos para la pestaña de Finanzas Mensuales y Mercs
-      const [financeSelectedMonth, setFinanceSelectedMonth] = useState('ALL');
+      const [financeSelectedMonth, setFinanceSelectedMonth] = useState(getSalesCurrentMonth);
       const [financeChartMetric, setFinanceChartMetric] = useState('ALL'); // 'ALL' | 'PROFIT' | 'REVENUE'
       const [expandedWorkerHistory, setExpandedWorkerHistory] = useState({});
 
@@ -2520,7 +2520,7 @@
                   <button onClick={() => setCreatorTab('missions')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'missions' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>📋 Gestión de Misiones</button>
                   <button onClick={() => { setTagStatsPeriod(getSalesCurrentMonth()); setCreatorTab('ranking'); }} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'ranking' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>🏆 Top Ventas y Clientes</button>
                   <button onClick={() => setCreatorTab('tags')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'tags' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>🏷️ Etiquetas ({tags.length})</button>
-                  <button onClick={() => setCreatorTab('finances')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'finances' ? 'bg-emerald-600 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>💶 Finanzas Mensuales</button>
+                  <button onClick={() => { setFinanceSelectedMonth(getSalesCurrentMonth()); setCreatorTab('finances'); }} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'finances' ? 'bg-emerald-600 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>💶 Finanzas Mensuales</button>
                   <button onClick={() => setCreatorTab('workers')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center justify-center gap-1.5 ${creatorTab === 'workers' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
                     <span>👥 Gestión de Mercs</span>
                     {totalPendingAllWorkersUSD > 0 && (
