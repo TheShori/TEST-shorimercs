@@ -401,7 +401,7 @@
         if (!IS_TEST_GITHUB || !isMissionModalOpen) return;
         setR1CredentialMode(editingMission ? 'keep' : 'replace');
         setMissionForm(prev => editingMission ? { ...prev, accountUser: '', accountPass: '' } : {
-          ...prev, clientName: '', clientPhone: '', clientContact: '', countryCode: '',
+          ...prev,
           accountUser: '', accountPass: '', priceTotalEUR: '', workerPayUSD: ''
         });
       }, [isMissionModalOpen, editingMission?.id]);
@@ -961,6 +961,7 @@
           if (!clientMap.has(key)) {
             clientMap.set(key, {
               clientName: rawName,
+              countryCode: countryInfo(m.countryCode).code,
               clientPhone: phoneVal,
               clientContact: phoneVal,
               accountUser: m.accountUser || '',
@@ -974,6 +975,7 @@
           } else {
             const existing = clientMap.get(key);
             existing.missionsCount += 1;
+            if (!existing.countryCode) existing.countryCode = countryInfo(m.countryCode).code;
             existing.totalSpentEUR += (Number(m.priceTotalEUR) || 0);
             if (!existing.clientPhone && phoneVal) existing.clientPhone = phoneVal;
             if (!existing.clientContact && phoneVal) existing.clientContact = phoneVal;
@@ -1004,6 +1006,7 @@
         setMissionForm(prev => ({
           ...prev,
           clientName: clientData.clientName,
+          countryCode: countryInfo(clientData.countryCode).code,
           clientPhone: savedPhone || prev.clientPhone,
           clientContact: savedPhone || prev.clientContact,
           loginMethod: clientData.loginMethod || prev.loginMethod || 'Kabam ID',
@@ -2721,6 +2724,7 @@
                                               setNewChecklistItemText('');
                                               setMissionForm({
                                                 clientName: client.clientName,
+                                                countryCode: knownClientsDatabase.find(c => c.clientName.toLowerCase() === client.clientName.trim().toLowerCase())?.countryCode || '',
                                                 clientPhone: client.clientPhone || client.clientContact || '',
                                                 clientContact: client.clientPhone || client.clientContact || '',
                                                 missionTitle: '',
