@@ -3037,48 +3037,19 @@
                           <BarChart3 className="w-5 h-5 text-emerald-400" /> Panel Financiero e Inteligencia de Negocio
                         </h2>
                         <p className="text-xs text-slate-400 mt-0.5">
-                          Haz clic en cualquier mes o barra del gráfico para filtrar las métricas en vivo (Conversión aplicada: 1 USD = 0.92 EUR).
+                          Elige un periodo en el desplegable o pulsa una barra del gráfico para filtrar las métricas (Conversión aplicada: 1 USD = 0.92 EUR).
                         </p>
                       </div>
 
-                      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
-                        <button
-                          type="button"
-                          onClick={() => setFinanceSelectedMonth('ALL')}
-                          className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition shrink-0 flex items-center gap-1.5 ${
-                            financeSelectedMonth === 'ALL'
-                              ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/20'
-                              : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
-                          }`}
-                        >
-                          🌎 Histórico Global ({availableMonths.length} meses)
-                        </button>
-                        {availableMonths.map(m => {
-                          const isSelected = financeSelectedMonth === m;
-                          const isCurrent = m === getCurrentMonthYear();
-                          return (
-                            <button
-                              key={m}
-                              type="button"
-                              onClick={() => setFinanceSelectedMonth(m)}
-                              className={`px-3 py-2 rounded-xl text-xs font-extrabold transition shrink-0 flex items-center gap-1.5 ${
-                                isSelected
-                                  ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/20'
-                                  : 'bg-slate-950 text-slate-300 hover:text-white border border-slate-800'
-                              }`}
-                            >
-                              <span>📅 {m}</span>
-                              {isCurrent && (
-                                <span className={`px-1.5 py-0.2 rounded text-[9px] font-black ${
-                                  isSelected ? 'bg-slate-950 text-amber-400' : 'bg-emerald-500/20 text-emerald-300'
-                                }`}>
-                                  ACTUAL
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                      <select
+                        aria-label="Periodo de finanzas"
+                        value={financeSelectedMonth}
+                        onChange={(e) => setFinanceSelectedMonth(e.target.value)}
+                        className="w-full lg:w-auto min-w-0 max-w-full shrink-0 bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-300"
+                      >
+                        <option value="ALL">🌎 Histórico Global (Todos los meses)</option>
+                        {[...new Set([getSalesCurrentMonth(), ...availableMonths])].map(m => <option key={m} value={m}>📅 {m === getSalesCurrentMonth() ? 'Mes en curso · ' : ''}{m}</option>)}
+                      </select>
                     </div>
 
                     {isCreatorSession && <div className="r1-private"><R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} disabled={!r1.connected || r1.busy || r1.pending} /></div>}
