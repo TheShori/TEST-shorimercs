@@ -312,6 +312,11 @@
       return () => { active = false; unsubscribe(); };
     }
 
+    function workerHeart(worker) {
+      const hearts = { FETU: '🩷', MANDALORIAN: '❤️', NILDEAD: '🧡', SHORI: '💚', JHONWICK: '💙', PRUEBA: '💜' };
+      return hearts[String(worker?.name || '').trim().toUpperCase()] || '🤍';
+    }
+
     function App() {
       const sessionVersion = useRef(0);
       const sessionSnapshot = (source, onValue, onError) => listenForSession(onSnapshot, sessionVersion, source, onValue, onError);
@@ -3819,7 +3824,7 @@
                         <select value={workerFilter} onChange={(e) => setWorkerFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
                           <option value="ALL">🥷 Todos los Mercenarios</option>
                           <option value="unassigned">⚠️ Sin asignar</option>
-                          {workers.map(w => <option key={w.id} value={w.id}>🥷 {loadLabel(w,missions)}</option>)}
+                          {workers.map(w => <option key={w.id} value={w.id}>{workerHeart(w)} {loadLabel(w,missions)}</option>)}
                         </select>
 
                         <select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
@@ -3976,7 +3981,7 @@
                                     }`}
                                   >
                                     <option value="unassigned">⚠️ Sin asignar</option>
-                                    {workers.map(w => <option key={w.id} value={w.id}>🥷 {w.name}</option>)}
+                                    {workers.map(w => <option key={w.id} value={w.id}>{workerHeart(w)} {w.name}</option>)}
                                   </select>
 
                                   <select
@@ -4199,7 +4204,7 @@
                         className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-white font-bold"
                       >
                         <option value="unassigned">⚠️ Sin asignar</option>
-                        {workers.map(w => <option key={w.id} value={w.id}>🥷 {loadLabel(w,missions)}</option>)}
+                        {workers.map(w => <option key={w.id} value={w.id}>{workerHeart(w)} {loadLabel(w,missions)}</option>)}
                       </select>
                     </div>
                   </div>
