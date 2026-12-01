@@ -187,6 +187,10 @@
 
     const MONTH_NAMES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
     const getCurrentMonthYear = (dateObj = new Date()) => `${MONTH_NAMES[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    function getSalesCurrentMonth(date = new Date()) {
+      const parts = new Intl.DateTimeFormat('en-GB', {timeZone:'Europe/Madrid', month:'numeric', year:'numeric'}).formatToParts(date);
+      return `${MONTH_NAMES[Number(parts.find(p => p.type === 'month').value) - 1]} ${parts.find(p => p.type === 'year').value}`;
+    }
     const parseMonthYearSortValue = (str) => {
       if (!str) return 0;
       const parts = str.trim().split(' ');
@@ -342,7 +346,7 @@
       const [workerFilter, setWorkerFilter] = useState('ALL');
       const [paymentFilter, setPaymentFilter] = useState('ALL');
       const [monthFilter, setMonthFilter] = useState('ALL');
-      const [tagStatsPeriod, setTagStatsPeriod] = useState('ALL');
+      const [tagStatsPeriod, setTagStatsPeriod] = useState(getSalesCurrentMonth);
       const [searchQuery, setSearchQuery] = useState('');
 
       // Estados interactivos para la pestaña de Finanzas Mensuales y Mercs
@@ -942,7 +946,7 @@
           const percentage = totalMissionsInPeriod > 0 ? Math.round((count / totalMissionsInPeriod) * 100) : 0;
 
           return { ...t, count, revenueEUR, workerCostUSD, workerCostEUR, netProfitEUR, percentage };
-        }).sort((a, b) => b.count !== a.count ? b.count - a.count : b.revenueEUR - a.revenueEUR);
+        }).filter(stat => stat.count > 0).sort((a, b) => b.count !== a.count ? b.count - a.count : b.revenueEUR - a.revenueEUR);
 
         const maxCount = statsList.length > 0 ? Math.max(...statsList.map(s => s.count), 1) : 1;
         return { statsList, totalMissionsInPeriod, maxCount };
@@ -2514,7 +2518,7 @@
 
                 <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-800 max-w-3xl overflow-x-auto no-scrollbar">
                   <button onClick={() => setCreatorTab('missions')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'missions' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>📋 Gestión de Misiones</button>
-                  <button onClick={() => setCreatorTab('ranking')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'ranking' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>🏆 Top Ventas y Clientes</button>
+                  <button onClick={() => { setTagStatsPeriod(getSalesCurrentMonth()); setCreatorTab('ranking'); }} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'ranking' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>🏆 Top Ventas y Clientes</button>
                   <button onClick={() => setCreatorTab('tags')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'tags' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>🏷️ Etiquetas ({tags.length})</button>
                   <button onClick={() => setCreatorTab('finances')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'finances' ? 'bg-emerald-600 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>💶 Finanzas Mensuales</button>
                   <button onClick={() => setCreatorTab('workers')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center justify-center gap-1.5 ${creatorTab === 'workers' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
@@ -2539,7 +2543,7 @@
                       </div>
                       <select value={tagStatsPeriod} onChange={(e) => setTagStatsPeriod(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs font-bold text-amber-300">
                         <option value="ALL">🌎 Histórico Global (Todos los meses)</option>
-                        {availableMonths.map(m => <option key={m} value={m}>📅 Solo {m}</option>)}
+                        {[...new Set([getSalesCurrentMonth(), ...availableMonths])].map(m => <option key={m} value={m}>📅 {m === getSalesCurrentMonth() ? 'Mes en curso · ' : ''}{m}</option>)}
                       </select>
                     </div>
 
@@ -2585,8 +2589,8 @@
                         ) : (
                           <div className="bg-slate-950 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
                             <BarChart3 className="w-10 h-10 text-slate-500 mx-auto" />
-                            <h4 className="font-bold text-white text-sm">Aún no hay etiquetas creadas</h4>
-                            <button onClick={() => setCreatorTab('tags')} className="mt-2 px-3 py-1.5 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-bold border border-amber-500/30">Ir a crear etiquetas</button>
+                            <h4 className="font-bold text-white text-sm">No hay etiquetas contratadas en este periodo</h4>
+                            <p className="text-xs text-slate-400">Puedes consultar otro mes o el histórico global.</p>
                           </div>
                         )}
                       </div>
