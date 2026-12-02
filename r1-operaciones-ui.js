@@ -1,5 +1,5 @@
 import React,{useState,useRef,useEffect,useCallback} from 'react';
-import {RehearsalClient,makeTransport,isManaged,ADMIN,UUID,startAutoSync} from './r1-operaciones-client.mjs?v=45';
+import {RehearsalClient,makeTransport,isManaged,ADMIN,UUID,startAutoSync} from './r1-operaciones-client.mjs?v=46';
 const h=React.createElement;
 const button='rounded-lg px-3 py-2 text-sm font-bold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40';
 const EMPTY={runId:'',missions:[],workers:[],tags:[],busy:false,connected:false,pending:null,last:null,result:null,error:''};

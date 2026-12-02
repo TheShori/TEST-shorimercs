@@ -79,7 +79,7 @@ export class RehearsalClient{
  async batch(action,id,data={}){if(action==='settle'&&this.state.settlementFees!==true)fail('Instala la mejora de comisiones en TEST y reinicia whatsapp-local antes de registrar la liquidación.');if(!this.state.connected)fail('Conecta o actualiza el servicio comercial.');const tag=['tagDelete','tagUpdate'].includes(action),entity=(tag?this.state.tags:this.state.workers).find(x=>x.id===id);if(!entity)fail('No existe en la copia de servicio comercial.');
   let selected=this.state.missions.filter(m=>tag?m.tags.includes(id):m.workerId===id);
   if(action==='settle')selected=selected.filter(m=>m.status==='Completada'&&!m.isPaidToWorker&&m.workerPayUSD>0);
-  if(action==='settle'&&!selected.length)fail('No hay saldo pendiente.');
+  if(action==='settle'&&data.reviewed){const actual=selected.map(m=>[m.id,m.r1Revision,Math.round(Number(m.workerPayUSD)*100)]).sort((a,b)=>a[0].localeCompare(b[0]));const reviewed=data.reviewed.map(m=>[m.id,m.revision,m.cents]).sort((a,b)=>a[0].localeCompare(b[0]));if(JSON.stringify(actual)!==JSON.stringify(reviewed))fail('Las misiones han cambiado. Actualiza el resumen antes de confirmar.');}if(action==='settle'&&!selected.length)fail('No hay saldo pendiente.');
   const payload=action==='workerUpdate'?{workerId:id,name:data.name,active:data.active,...(data.color!==undefined?{color:data.color}:{}),...(data.specialty!==undefined?{specialty:data.specialty}:{})}:action==='tagUpdate'?{tagId:id,name:data.name,color:data.color}:{[tag?'tagId':'workerId']:id,missionVersions:selected.map(m=>({id:m.id,revision:m.r1Revision}))};
   return this.execute({action,runId:this.state.runId,requestId:this.uuid(),expectedRevision:entity.revision,data:payload});
  }
