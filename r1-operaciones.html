@@ -54,7 +54,7 @@
     import React, { useState, useEffect, useMemo, useRef } from 'react';
     import { createRoot } from 'react-dom/client';
     import {feesFor, feeMonthLabels} from './r1-settlement-fees.mjs?v=45';
-    import {useAdminComfort, TemplateSearch} from './r1-comfort.mjs?v=47';
+    import {useAdminComfort, TemplateSearch} from './r1-comfort.mjs?v=49';
     import {SettlementReview} from './r1-settlement-review.mjs?v=46';
     import {MonthComparison} from './r1-month-comparison.mjs?v=45';
     import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=44';
@@ -385,7 +385,6 @@
       const [statusFilter, setStatusFilter] = useState('ACTIVE');
       const [tagFilter, setTagFilter] = useState('ALL');
       const [workerFilter, setWorkerFilter] = useState('ALL');
-      const [paymentFilter, setPaymentFilter] = useState('ALL');
       const [monthFilter, setMonthFilter] = useState('ALL');
       const [tagStatsPeriod, setTagStatsPeriod] = useState(getSalesCurrentMonth);
       const [searchQuery, setSearchQuery] = useState('');
@@ -578,8 +577,8 @@
 
       const isCreatorSession = authUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const comfort = useAdminComfort({uid:authUser?.uid, enabled:isCreatorSession, ready:r1.connected,
-        view:{creatorTab,statusFilter,tagFilter,workerFilter,paymentFilter,monthFilter,tagStatsPeriod,financeSelectedMonth,searchQuery},
-        onRestore:v=>{const setters={creatorTab:setCreatorTab,statusFilter:setStatusFilter,tagFilter:setTagFilter,workerFilter:setWorkerFilter,paymentFilter:setPaymentFilter,monthFilter:setMonthFilter,tagStatsPeriod:setTagStatsPeriod,financeSelectedMonth:setFinanceSelectedMonth,searchQuery:setSearchQuery};Object.entries({creatorTab:"missions",statusFilter:"ACTIVE",tagFilter:"ALL",workerFilter:"ALL",paymentFilter:"ALL",monthFilter:"ALL",tagStatsPeriod:getSalesCurrentMonth(),financeSelectedMonth:getSalesCurrentMonth(),searchQuery:"",...v}).forEach(([k,value])=>setters[k]?.(value));}
+        view:{creatorTab,statusFilter,tagFilter,workerFilter,monthFilter,tagStatsPeriod,financeSelectedMonth,searchQuery},
+        onRestore:v=>{const setters={creatorTab:setCreatorTab,statusFilter:setStatusFilter,tagFilter:setTagFilter,workerFilter:setWorkerFilter,monthFilter:setMonthFilter,tagStatsPeriod:setTagStatsPeriod,financeSelectedMonth:setFinanceSelectedMonth,searchQuery:setSearchQuery};Object.entries({creatorTab:"missions",statusFilter:"ACTIVE",tagFilter:"ALL",workerFilter:"ALL",monthFilter:"ALL",tagStatsPeriod:getSalesCurrentMonth(),financeSelectedMonth:getSalesCurrentMonth(),searchQuery:"",...v}).forEach(([k,value])=>setters[k]?.(value));}
       });
       const waStatus = useWAStatus(authUser,isCreatorSession);
       const fx = useFX(authUser,isCreatorSession);
@@ -801,7 +800,6 @@
           if (monthFilter !== 'ALL' && m.monthYear !== monthFilter) return false;
           if (tagFilter !== 'ALL' && !getMissionTagIds(m).includes(tagFilter)) return false;
           if (workerFilter !== 'ALL' && m.workerId !== workerFilter) return false;
-          if (paymentFilter !== 'ALL' && getMissionPaymentMethod(m) !== paymentFilter) return false;
           if (searchQuery.trim() && !m.clientName.toLowerCase().includes(searchQuery.toLowerCase()) && !m.missionTitle.toLowerCase().includes(searchQuery.toLowerCase()) && !(m.accountUser || '').toLowerCase().includes(searchQuery.toLowerCase())) return false;
           return true;
         });
@@ -812,7 +810,7 @@
         const completed = base.filter(m => m.status === 'Completada').length;
 
         return { active: inProgress + paused + pending, inProgress, paused, pending, completed, all: base.length };
-      }, [missions, monthFilter, tagFilter, workerFilter, paymentFilter, searchQuery]);
+      }, [missions, monthFilter, tagFilter, workerFilter, searchQuery]);
 
       const creatorFilteredMissions = useMemo(() => {
         return missions
@@ -823,7 +821,6 @@
             } else if (statusFilter !== 'ALL' && m.status !== statusFilter) return false;
             if (tagFilter !== 'ALL' && !getMissionTagIds(m).includes(tagFilter)) return false;
             if (workerFilter !== 'ALL' && m.workerId !== workerFilter) return false;
-            if (paymentFilter !== 'ALL' && getMissionPaymentMethod(m) !== paymentFilter) return false;
             if (searchQuery.trim() && !m.clientName.toLowerCase().includes(searchQuery.toLowerCase()) && !m.missionTitle.toLowerCase().includes(searchQuery.toLowerCase()) && !(m.accountUser || '').toLowerCase().includes(searchQuery.toLowerCase())) return false;
             return true;
           })
@@ -836,7 +833,7 @@
             }
             return getMissionTimestamp(b) - getMissionTimestamp(a);
           });
-      }, [missions, monthFilter, statusFilter, tagFilter, workerFilter, paymentFilter, searchQuery, comfort.pins]);
+      }, [missions, monthFilter, statusFilter, tagFilter, workerFilter, searchQuery, comfort.pins]);
 
       const creatorFinancialsByMonth = useMemo(() => {
         const summary = {};
@@ -1881,7 +1878,7 @@
         setCompletionNoteInput('');
       };
 
-      const selectGlobalMission = (m) => { setCreatorTab('missions'); setStatusFilter('ALL'); setMonthFilter('ALL'); setWorkerFilter('ALL'); setTagFilter('ALL'); setPaymentFilter('ALL'); setSearchQuery(''); setTimeout(() => document.getElementById('mission-'+m.id)?.scrollIntoView({behavior:'smooth',block:'center'}),150); };
+      const selectGlobalMission = (m) => { setCreatorTab('missions'); setStatusFilter('ALL'); setMonthFilter('ALL'); setWorkerFilter('ALL'); setTagFilter('ALL'); setSearchQuery(''); setTimeout(() => document.getElementById('mission-'+m.id)?.scrollIntoView({behavior:'smooth',block:'center'}),150); };
       const handleDeleteMission = async () => {
         if (IS_TEST_GITHUB) {
           if (!r1.isManaged(missionToDelete)) { showToast('Actualiza para cargar la misión desde el servicio.'); return; }
@@ -3835,22 +3832,12 @@
                           {availableMonths.map(m => <option key={m} value={m}>📅 {m}</option>)}
                         </select>
 
-                        <select value={workerFilter} onChange={(e) => setWorkerFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
-                          <option value="ALL">🥷 Todos los Mercenarios</option>
-                          <option value="unassigned">⚠️ Sin asignar</option>
-                          {workers.map(w => <option key={w.id} value={w.id}>{workerHeart(w)} {loadLabel(w,missions)}</option>)}
-                        </select>
 
                         <select value={tagFilter} onChange={(e) => setTagFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
                           <option value="ALL">🏷️ Todas las etiquetas</option>
                           {tags.map(t => <option key={t.id} value={t.id}>🏷️ {t.name}</option>)}
                         </select>
 
-                        <select value={paymentFilter} onChange={(e) => setPaymentFilter(e.target.value)} className="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-slate-200">
-                          <option value="ALL">💳 Bizum + PayPal</option>
-                          <option value="Bizum">📱 Solo Bizum</option>
-                          <option value="PayPal">💳 Solo PayPal</option>
-                        </select>
                       </div>
                     </div>
 

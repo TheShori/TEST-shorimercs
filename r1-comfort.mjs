@@ -1,7 +1,7 @@
 import React,{useEffect,useRef,useState} from 'react';
 const h=React.createElement;
-const KEYS=['creatorTab','statusFilter','tagFilter','workerFilter','paymentFilter','monthFilter','tagStatsPeriod','financeSelectedMonth','searchQuery'];
-export function cleanView(value){const out={};if(!value||typeof value!=='object')return out;for(const k of KEYS)if(typeof value[k]==='string'&&value[k].length<=200)out[k]=value[k];if(!['missions','ranking','finances','workers','tags'].includes(out.creatorTab))delete out.creatorTab;if(!['ALL','ACTIVE','Pendiente','En Progreso','En Pausa','Completada'].includes(out.statusFilter))delete out.statusFilter;if(!['ALL','Bizum','PayPal'].includes(out.paymentFilter))delete out.paymentFilter;return out;}
+const KEYS=['creatorTab','statusFilter','tagFilter','workerFilter','monthFilter','tagStatsPeriod','financeSelectedMonth','searchQuery'];
+export function cleanView(value){const out={};if(!value||typeof value!=='object')return out;for(const k of KEYS)if(typeof value[k]==='string'&&value[k].length<=200)out[k]=value[k];if(!['missions','ranking','finances','workers','tags'].includes(out.creatorTab))delete out.creatorTab;if(!['ALL','ACTIVE','Pendiente','En Progreso','En Pausa','Completada'].includes(out.statusFilter))delete out.statusFilter;return out;}
 export function cleanPins(value){return Array.isArray(value)?[...new Set(value.filter(x=>typeof x==='string'&&x.length>0&&x.length<=200))].slice(0,500):[];}
 export function searchTemplates(templates,q){const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();const words=norm(q).trim().split(/\s+/).filter(Boolean);return templates.filter(t=>words.every(w=>norm(t.name+' '+t.missionTitle).includes(w)));}
 const monthNow=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit'}).format(new Date());
