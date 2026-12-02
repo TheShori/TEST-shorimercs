@@ -54,6 +54,7 @@
     import React, { useState, useEffect, useMemo, useRef } from 'react';
     import { createRoot } from 'react-dom/client';
     import {feesFor, feeMonthLabels} from './r1-settlement-fees.mjs?v=45';
+    import {useAdminComfort, TemplateSearch} from './r1-comfort.mjs?v=47';
     import {SettlementReview} from './r1-settlement-review.mjs?v=46';
     import {MonthComparison} from './r1-month-comparison.mjs?v=45';
     import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=44';
@@ -576,6 +577,10 @@
       const handleTestMakeWebhook = () => showToast('Los avisos se gestionan desde el NAS.');
 
       const isCreatorSession = authUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
+      const comfort = useAdminComfort({uid:authUser?.uid, enabled:isCreatorSession, ready:r1.connected,
+        view:{creatorTab,statusFilter,tagFilter,workerFilter,paymentFilter,monthFilter,tagStatsPeriod,financeSelectedMonth,searchQuery},
+        onRestore:v=>{const setters={creatorTab:setCreatorTab,statusFilter:setStatusFilter,tagFilter:setTagFilter,workerFilter:setWorkerFilter,paymentFilter:setPaymentFilter,monthFilter:setMonthFilter,tagStatsPeriod:setTagStatsPeriod,financeSelectedMonth:setFinanceSelectedMonth,searchQuery:setSearchQuery};Object.entries({creatorTab:"missions",statusFilter:"ACTIVE",tagFilter:"ALL",workerFilter:"ALL",paymentFilter:"ALL",monthFilter:"ALL",tagStatsPeriod:getSalesCurrentMonth(),financeSelectedMonth:getSalesCurrentMonth(),searchQuery:"",...v}).forEach(([k,value])=>setters[k]?.(value));}
+      });
       const waStatus = useWAStatus(authUser,isCreatorSession);
       const fx = useFX(authUser,isCreatorSession);
       const missionRate = m => rateFor(fx.state,m.monthYear);
@@ -823,13 +828,15 @@
             return true;
           })
           .sort((a, b) => {
+            const pinDiff = Number(comfort.pins.includes(b.id)) - Number(comfort.pins.includes(a.id));
+            if (pinDiff) return pinDiff;
             if (statusFilter === 'Completada' || (a.status === 'Completada' && b.status === 'Completada')) {
               const closeDiff = getMissionClosedTimestamp(b) - getMissionClosedTimestamp(a);
               if (closeDiff !== 0) return closeDiff;
             }
             return getMissionTimestamp(b) - getMissionTimestamp(a);
           });
-      }, [missions, monthFilter, statusFilter, tagFilter, workerFilter, paymentFilter, searchQuery]);
+      }, [missions, monthFilter, statusFilter, tagFilter, workerFilter, paymentFilter, searchQuery, comfort.pins]);
 
       const creatorFinancialsByMonth = useMemo(() => {
         const summary = {};
@@ -3848,6 +3855,11 @@
                       </div>
                     </div>
 
+                    <div className="flex flex-wrap gap-2" aria-label="Filtros rápidos por merc">
+                      {[{id:'ALL',name:'Todos'},...workers,{id:'unassigned',name:'Sin asignar'}].map(w=><button type="button" key={w.id} aria-pressed={workerFilter===w.id} onClick={()=>setWorkerFilter(workerFilter===w.id?'ALL':w.id)} className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border ${workerFilter===w.id?'bg-indigo-600 border-indigo-400 text-white':'bg-slate-900 border-slate-700 text-slate-300'}`}>{w.id==='ALL'?'':w.id==='unassigned'?'⚠️ ':workerHeart(w)+' '}{w.name}</button>)}
+                    </div>
+                    <p className="text-xs text-slate-500">📌 Las misiones fijadas aparecen primero dentro de los filtros elegidos. Solo en tu vista de admin de este navegador.</p>
+                    {comfort.warning && <p role="status" className="text-xs text-amber-300">{comfort.warning}</p>}
                     {/* LISTADO DE TARJETAS DE MISIONES DEL CREADOR */}
                     {creatorFilteredMissions.length > 0 ? (
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -3860,7 +3872,7 @@
                           const netEUR = (Number(m.priceTotalEUR) || 0) - ((Number(displayWorkerPay) || 0) * missionRate(m));
 
                           return (
-                            <div id={"mission-"+m.id} key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
+                            <div data-admin-mission="true" id={"mission-"+m.id} key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
                               m.status === 'En Progreso' ? 'border-amber-500/50' : m.status === 'En Pausa' ? 'border-cyan-500/40' : m.status === 'Completada' ? 'border-emerald-500/30' : 'border-slate-800'
                             }`}>
                               <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -3871,6 +3883,7 @@
                                   <span className="text-[10px] text-slate-500 font-semibold">{m.monthYear}</span>
                                 </div>
                                 <div className="flex items-center gap-1">
+                                  <button type="button" onClick={()=>comfort.togglePin(m.id)} aria-pressed={comfort.pins.includes(m.id)} title={comfort.pins.includes(m.id)?'Quitar chincheta':'Fijar en mi vista'} aria-label={(comfort.pins.includes(m.id)?'Dejar de fijar ':'Fijar ')+m.missionTitle} className={`min-h-[44px] min-w-[44px] rounded-lg ${comfort.pins.includes(m.id)?'bg-amber-500/20 text-amber-300':'bg-slate-800 text-slate-400'}`}>📌</button>
                                   <button
                                     onClick={() => {
                                       if (IS_TEST_GITHUB && !r1.isManaged(m)) { showToast('Actualiza para cargar la misión desde el servicio.'); return; }
@@ -4039,17 +4052,7 @@
                   <button onClick={() => setIsMissionModalOpen(false)} className="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
                 </div>
 
-                {!editingMission && templates.length > 0 && (
-                  <div className="bg-indigo-950/30 border border-indigo-500/30 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <span className="text-xs font-extrabold text-indigo-300 flex items-center gap-1.5">
-                      <Sparkles className="w-4 h-4 text-amber-400" /> Autocompletar con Plantilla:
-                    </span>
-                    <select onChange={handleSelectTemplate} defaultValue="" className="bg-slate-950 border border-slate-800 rounded-lg px-3 py-1.5 text-xs font-bold text-amber-300">
-                      <option value="" disabled>-- Seleccionar plantilla --</option>
-                      {templates.map(t => <option key={t.id} value={t.id}>⭐ {t.name} (€{t.priceTotalEUR})</option>)}
-                    </select>
-                  </div>
-                )}
+                {!editingMission && templates.length > 0 && <TemplateSearch templates={templates} onSelect={handleSelectTemplate} />}
 
                 <form onSubmit={handleSaveMission} className="space-y-4 text-xs">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
