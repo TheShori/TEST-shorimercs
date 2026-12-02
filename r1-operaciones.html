@@ -81,7 +81,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
-    import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=44';
+    import { AdminTools, MissionUtilities, MissionNotes, loadLabel, improvementCall } from './r1-improvements.mjs?v=44';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
     import { R1FinanceReport } from './r1-finance-report.mjs?v=45';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
@@ -3118,7 +3118,6 @@
                       <strong className="text-amber-300">Comisiones de liquidaciones: €{formatMoney(feesFor(workers, financeSelectedMonth))}</strong>
                       <p className="text-xs text-slate-400 mt-1">Descontadas del beneficio total y de la comparativa. Una comisión de 3,99 € por cada liquidación registrada desde esta mejora, en el mes del pago. El desglose por misión, etiqueta, mercenario y vía de cobro muestra el beneficio antes de estas comisiones. No se han añadido comisiones a pagos antiguos.</p>
                     </div>
-                    <Profitability authUser={authUser} missions={missions} month={financeSelectedMonth} fxState={fx.state} />
                     <MonthComparison missions={missions.filter(m => !isTestClient(m.clientName))} month={financeSelectedMonth} fxState={fx.state} workers={workers} />
 
                     {/* 4 TARJETAS KPI RESUMEN EJECUTIVO */}
