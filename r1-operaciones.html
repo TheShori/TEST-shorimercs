@@ -2566,7 +2566,6 @@
                   </button>
                 </div>
 
-                {isCreatorSession && <WAConnectionBanner view={waStatus} enabled={r1.dispatchEnabled && automationSettings.enabled} />}
                 {isCreatorSession && <AdminTools authUser={authUser} missions={missions} workers={workers} onSelect={selectGlobalMission} />}
                 {creatorTab === 'ranking' ? (
                   <div className="space-y-6">
@@ -4395,7 +4394,7 @@
                   <button type="button" onClick={() => setIsBotModalOpen(false)} className="text-slate-400 hover:text-white">✕</button>
                 </div>
 
-                <p>El NAS envía los avisos. La activación inicial se realiza con el comando de instalación.</p>
+                {isCreatorSession && <WAConnectionBanner view={waStatus} enabled={r1.dispatchEnabled && automationSettings.enabled} />}
 
                 <div className="space-y-2 bg-slate-950 p-3.5 rounded-2xl border border-slate-800">
                   <label className="flex items-center justify-between cursor-pointer">
