@@ -53,6 +53,7 @@
   <script type="text/babel" data-type="module">
     import React, { useState, useEffect, useMemo, useRef } from 'react';
     import { createRoot } from 'react-dom/client';
+    import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=44';
     import {useWAStatus, WAConnectionBanner} from './r1-wa-protection.mjs?v=42';
     import {
       Shield, Sword, CheckCircle2, Clock, Plus, Copy, Eye, EyeOff, Play, Pause, Check,
@@ -76,9 +77,9 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
-    import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=31';
+    import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=44';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
-    import { R1FinanceReport } from './r1-finance-report.mjs?v=26';
+    import { R1FinanceReport } from './r1-finance-report.mjs?v=44';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
 
     // This entry point must never fall through to the production write branches.
@@ -113,6 +114,7 @@
 
     // Formateador limpio de moneda para evitar decimales infinitos como 216.48999999999998
     const formatMoney = (val) => {
+      if (typeof val === 'number' && !Number.isFinite(val)) return '—';
       const num = Number(val) || 0;
       return Number.isInteger(num) ? String(num) : num.toFixed(2).replace(/\.00$/, '');
     };
@@ -572,6 +574,8 @@
 
       const isCreatorSession = authUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
       const waStatus = useWAStatus(authUser,isCreatorSession);
+      const fx = useFX(authUser,isCreatorSession);
+      const missionRate = m => rateFor(fx.state,m.monthYear);
       const currentIsolatedWorker = linkedActiveWorker(workers, authUser);
       const isolatedWorkerId = currentIsolatedWorker ? currentIsolatedWorker.id : null;
 
@@ -833,7 +837,7 @@
             const workerCostUSD = list
               .filter(m => m.status === 'Completada' && m.workerId !== 'unassigned')
               .reduce((acc, m) => acc + (Number(m.originalWorkerPayUSD !== undefined ? m.originalWorkerPayUSD : m.workerPayUSD) || 0), 0);
-            const workerCostEUR = workerCostUSD * 0.92;
+            const workerCostEUR = workerCostUSD * rateFor(fx.state,month);
             const netProfitEUR = revenueEUR - workerCostEUR;
             return {
               revenueEUR,
@@ -859,7 +863,7 @@
           };
         });
         return summary;
-      }, [missions, availableMonths]);
+      }, [missions, availableMonths, fx.state]);
 
       // Analítica Global Interactiva para la Pestaña de Finanzas Mensuales
       const financeDashboardStats = useMemo(() => {
@@ -939,7 +943,7 @@
           const wMissions = filteredMissionsInPeriod.filter(m => m.workerId === w.id);
           const generatedEUR = wMissions.reduce((acc, m) => acc + (Number(m.priceTotalEUR) || 0), 0);
           const costUSD = wMissions.reduce((acc, m) => acc + (Number(m.originalWorkerPayUSD !== undefined ? m.originalWorkerPayUSD : m.workerPayUSD) || 0), 0);
-          const netEUR = generatedEUR - (costUSD * 0.92);
+          const netEUR = generatedEUR - wMissions.reduce((sum,m)=>sum+(Number(m.originalWorkerPayUSD !== undefined ? m.originalWorkerPayUSD : m.workerPayUSD)||0)*missionRate(m),0);
           return {
             ...w,
             missionsCount: wMissions.length,
@@ -964,7 +968,7 @@
           maxChartVal,
           workerBreakdown
         };
-      }, [availableMonths, financeSelectedMonth, creatorFinancialsByMonth, missions, workers]);
+      }, [availableMonths, financeSelectedMonth, creatorFinancialsByMonth, missions, workers, fx.state]);
 
       const tagAnalytics = useMemo(() => {
         const nonTestMissions = missions.filter(m => !isTestClient(m.clientName));
@@ -977,7 +981,7 @@
           const revenueEUR = matchingMissions.reduce((acc, m) => acc + (Number(m.priceTotalEUR) || 0), 0);
           const workerCostUSD = matchingMissions.reduce((acc, m) => acc + (Number(m.originalWorkerPayUSD !== undefined ? m.originalWorkerPayUSD : m.workerPayUSD) || 0), 0);
 
-          const workerCostEUR = workerCostUSD * 0.92;
+          const workerCostEUR = matchingMissions.reduce((sum,m)=>sum+(Number(m.originalWorkerPayUSD !== undefined ? m.originalWorkerPayUSD : m.workerPayUSD)||0)*missionRate(m),0);
           const netProfitEUR = revenueEUR - workerCostEUR;
           const percentage = totalMissionsInPeriod > 0 ? Math.round((count / totalMissionsInPeriod) * 100) : 0;
 
@@ -986,7 +990,7 @@
 
         const maxCount = statsList.length > 0 ? Math.max(...statsList.map(s => s.count), 1) : 1;
         return { statsList, totalMissionsInPeriod, maxCount };
-      }, [tags, missions, tagStatsPeriod]);
+      }, [tags, missions, tagStatsPeriod, fx.state]);
 
       const knownClientsDatabase = useMemo(() => {
         const sorted = [...missions].sort((a, b) => getMissionTimestamp(b) - getMissionTimestamp(a));
@@ -1079,7 +1083,8 @@
               countryCode: cInfo.code,
               count: 0,
               revenueEUR: 0,
-              workerCostUSD: 0
+              workerCostUSD: 0,
+              workerCostEUR: 0
             });
           }
 
@@ -1087,10 +1092,11 @@
           item.count += 1;
           item.revenueEUR += rev;
           item.workerCostUSD += costUSD;
+          item.workerCostEUR += costUSD * missionRate(m);
         });
 
         const statsList = Array.from(map.values()).map(item => {
-          const workerCostEUR = item.workerCostUSD * 0.92;
+          const workerCostEUR = item.workerCostEUR;
           const netProfitEUR = item.revenueEUR - workerCostEUR;
           const percentage = totalMissionsInPeriod > 0 ? Math.round((item.count / totalMissionsInPeriod) * 100) : 0;
           return {
@@ -1109,7 +1115,7 @@
         const maxCount = statsList.length > 0 ? Math.max(...statsList.map(s => s.count), 1) : 1;
 
         return { statsList, maxCount, totalCountries: statsList.length };
-      }, [missions, tagStatsPeriod]);
+      }, [missions, tagStatsPeriod, fx.state]);
 
       const clientAnalytics = useMemo(() => {
         const nonTestMissions = missions.filter(m => !isExcludedInternalClient(m.clientName));
@@ -1156,6 +1162,7 @@
               count: 0,
               revenueEUR: 0,
               workerCostUSD: 0,
+              workerCostEUR: 0,
               lastMissionTs: globalLast.lastMissionTs,
               lastMissionTitle: globalLast.lastMissionTitle
             });
@@ -1165,6 +1172,7 @@
           item.count += 1;
           item.revenueEUR += rev;
           item.workerCostUSD += costUSD;
+          item.workerCostEUR += costUSD * missionRate(m);
           if (!item.accountUser && m.accountUser) item.accountUser = m.accountUser;
           if (!IS_TEST_GITHUB && !item.accountPass && m.accountPass) item.accountPass = decryptPassword(m.accountPass);
           if (!item.clientPhone && phoneVal) item.clientPhone = phoneVal;
@@ -1173,7 +1181,7 @@
 
         const nowMs = Date.now();
         const allClientsList = Array.from(map.values()).map(item => {
-          const workerCostEUR = item.workerCostUSD * 0.92;
+          const workerCostEUR = item.workerCostEUR;
           const netProfitEUR = item.revenueEUR - workerCostEUR;
           const percentage = totalMissionsInPeriod > 0 ? Math.round((item.count / totalMissionsInPeriod) * 100) : 0;
           const daysInactive = item.lastMissionTs > 0 ? Math.max(0, Math.floor((nowMs - item.lastMissionTs) / 86400000)) : null;
@@ -1230,7 +1238,7 @@
           inactive15Count,
           inactive30Count
         };
-      }, [missions, tagStatsPeriod, clientFilterMode, clientSearchQuery]);
+      }, [missions, tagStatsPeriod, clientFilterMode, clientSearchQuery, fx.state]);
 
       const handleReactivateClientWhatsApp = (client) => {
         const daysText = client.daysInactive && client.daysInactive > 0 ? `hace ${client.daysInactive} días` : 'hace un tiempo';
@@ -2566,6 +2574,7 @@
                   </button>
                 </div>
 
+                {isCreatorSession && ['finances','ranking'].includes(creatorTab) && <FXStatus fx={fx} period={creatorTab === 'finances' ? financeSelectedMonth : tagStatsPeriod} />}
                 {isCreatorSession && <AdminTools authUser={authUser} missions={missions} workers={workers} onSelect={selectGlobalMission} />}
                 {creatorTab === 'ranking' ? (
                   <div className="space-y-6">
@@ -3061,7 +3070,7 @@
                       </div>
                     </div>
                   </div>
-                ) : creatorTab === 'finances' ? (
+                ) : creatorTab === 'finances' && !fx.state ? (<div className="p-4 text-amber-300">Esperando la cotización del NAS para calcular beneficios. Puedes seguir gestionando las misiones.</div>) : creatorTab === 'finances' ? (
                   /* ========================================================================= */
                   /* NUEVA PESTAÑA DE FINANZAS MENSUALES INTERACTIVA CON GRÁFICOS Y ANALÍTICA   */
                   /* ========================================================================= */
@@ -3073,7 +3082,7 @@
                           <BarChart3 className="w-5 h-5 text-emerald-400" /> Panel Financiero e Inteligencia de Negocio
                         </h2>
                         <p className="text-xs text-slate-400 mt-0.5">
-                          Elige un periodo en el desplegable o pulsa una barra del gráfico para filtrar las métricas (Conversión aplicada: 1 USD = 0.92 EUR).
+                          Elige un periodo en el desplegable o pulsa una barra del gráfico. Cada mes conserva su propio cambio USD → EUR.
                         </p>
                       </div>
 
@@ -3088,8 +3097,8 @@
                       </select>
                     </div>
 
-                    {isCreatorSession && <div className="r1-private"><R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} disabled={!r1.connected || r1.busy || r1.pending} /></div>}
-                    <Profitability authUser={authUser} missions={missions} month={financeSelectedMonth} />
+                    {isCreatorSession && <div className="r1-private"><R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} fxState={fx.state} disabled={!fx.state || !r1.connected || r1.busy || r1.pending} /></div>}
+                    <Profitability authUser={authUser} missions={missions} month={financeSelectedMonth} fxState={fx.state} />
 
                     {/* 4 TARJETAS KPI RESUMEN EJECUTIVO */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3468,8 +3477,10 @@
                             totalUSDWorkerCost: 0,
                             netProfitEUR: 0,
                             missionCount: 0,
-                            bizum: { revenueEUR: 0, workerCostUSD: 0, netProfitEUR: 0, count: 0 },
-                            paypal: { revenueEUR: 0, workerCostUSD: 0, netProfitEUR: 0, count: 0 }
+                            bizum: { revenueEUR: 0, workerCostUSD: 0,
+              workerCostEUR: 0, netProfitEUR: 0, count: 0 },
+                            paypal: { revenueEUR: 0, workerCostUSD: 0,
+              workerCostEUR: 0, netProfitEUR: 0, count: 0 }
                           };
                           const isCurrent = month === getCurrentMonthYear();
                           const isSelected = financeSelectedMonth === month;
@@ -3842,7 +3853,7 @@
                           const isPassVisible = showAllCreatorPasswords || visibleCredentials[m.id];
                           const effectiveMs = getMissionEffectiveWorkMs(m);
                           const displayWorkerPay = m.originalWorkerPayUSD !== undefined ? m.originalWorkerPayUSD : m.workerPayUSD;
-                          const netEUR = (Number(m.priceTotalEUR) || 0) - ((Number(displayWorkerPay) || 0) * 0.92);
+                          const netEUR = (Number(m.priceTotalEUR) || 0) - ((Number(displayWorkerPay) || 0) * missionRate(m));
 
                           return (
                             <div id={"mission-"+m.id} key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
