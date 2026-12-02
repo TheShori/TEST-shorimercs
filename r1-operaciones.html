@@ -81,7 +81,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
-    import { AdminTools, MissionUtilities, MissionNotes, loadLabel, improvementCall } from './r1-improvements.mjs?v=44';
+    import { AdminTools, MissionUtilities, MissionNotes, loadLabel, improvementCall } from './r1-improvements.mjs?v=50';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
     import { R1FinanceReport } from './r1-finance-report.mjs?v=45';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
@@ -117,6 +117,14 @@
       && window.location.pathname.startsWith('/TEST-shorimercs/');
 
     // Formateador limpio de moneda para evitar decimales infinitos como 216.48999999999998
+    const matchesMissionSearch = (m, query) => {
+      const norm = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+      const q = norm(query).trim();
+      if (!q) return true;
+      if ([m.clientName, m.missionTitle, m.accountUser].some(v => norm(v).includes(q))) return true;
+      const digits = q.replace(/\D/g, '');
+      return digits.length >= 3 && !/[a-z]/i.test(q) && String(m.clientPhone || m.clientContact || '').replace(/\D/g, '').includes(digits);
+    };
     const formatMoney = (val) => {
       if (typeof val === 'number' && !Number.isFinite(val)) return '—';
       const num = Number(val) || 0;
@@ -800,7 +808,7 @@
           if (monthFilter !== 'ALL' && m.monthYear !== monthFilter) return false;
           if (tagFilter !== 'ALL' && !getMissionTagIds(m).includes(tagFilter)) return false;
           if (workerFilter !== 'ALL' && m.workerId !== workerFilter) return false;
-          if (searchQuery.trim() && !m.clientName.toLowerCase().includes(searchQuery.toLowerCase()) && !m.missionTitle.toLowerCase().includes(searchQuery.toLowerCase()) && !(m.accountUser || '').toLowerCase().includes(searchQuery.toLowerCase())) return false;
+          if (!matchesMissionSearch(m, searchQuery)) return false;
           return true;
         });
 
@@ -821,7 +829,7 @@
             } else if (statusFilter !== 'ALL' && m.status !== statusFilter) return false;
             if (tagFilter !== 'ALL' && !getMissionTagIds(m).includes(tagFilter)) return false;
             if (workerFilter !== 'ALL' && m.workerId !== workerFilter) return false;
-            if (searchQuery.trim() && !m.clientName.toLowerCase().includes(searchQuery.toLowerCase()) && !m.missionTitle.toLowerCase().includes(searchQuery.toLowerCase()) && !(m.accountUser || '').toLowerCase().includes(searchQuery.toLowerCase())) return false;
+            if (!matchesMissionSearch(m, searchQuery)) return false;
             return true;
           })
           .sort((a, b) => {
@@ -2588,7 +2596,7 @@
                 </div>
 
                 {isCreatorSession && ['finances','ranking'].includes(creatorTab) && <FXStatus fx={fx} period={creatorTab === 'finances' ? financeSelectedMonth : tagStatsPeriod} />}
-                {isCreatorSession && <AdminTools authUser={authUser} missions={missions} workers={workers} onSelect={selectGlobalMission} />}
+                {isCreatorSession && <AdminTools authUser={authUser} />}
                 {creatorTab === 'ranking' ? (
                   <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -3822,7 +3830,7 @@
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Buscar cliente, misión, cuenta..."
+                            placeholder="Buscar cliente, misión, teléfono o cuenta..." aria-label="Buscar en las misiones filtradas"
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"
                           />
                         </div>
