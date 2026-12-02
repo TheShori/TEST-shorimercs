@@ -47,7 +47,7 @@ export class RehearsalClient{
   try{r=await this.send({action:'list',runId:this.state.runId});}catch(e){if(!this.active||sequence!==this.readSequence)return;throw e;}
   if(!this.active||sequence!==this.readSequence)return;
   if(r.status!=='listed'||r.apiVersion!==VERSION||r.scope!==SCOPE||r.runId!==this.state.runId||!Array.isArray(r.missions)||!r.missions.every(isManaged)||!Array.isArray(r.workers)||!Array.isArray(r.tags))fail('Respuesta de listado no válida.');
-  this.emit({countrySelection:r.countrySelection===true,missions:r.missions.map(viewMission),workers:r.workers,tags:r.tags,templates:r.templates||[],notifications:r.notifications||[],automationSettings:r.automationSettings||{},dispatchEnabled:r.dispatchEnabled===true,delivery:r.delivery||[],connected:true,lastUpdated:Date.now(),syncError:''});return r;
+  this.emit({settlementFees:r.settlementFees===true,countrySelection:r.countrySelection===true,missions:r.missions.map(viewMission),workers:r.workers,tags:r.tags,templates:r.templates||[],notifications:r.notifications||[],automationSettings:r.automationSettings||{},dispatchEnabled:r.dispatchEnabled===true,delivery:r.delivery||[],connected:true,lastUpdated:Date.now(),syncError:''});return r;
  }
  async sync(){
   if(!this.active||this.syncing||this.state.busy||this.state.pending)return;
@@ -76,7 +76,7 @@ export class RehearsalClient{
   return this.execute({action,runId:this.state.runId,requestId:this.uuid(),data:payload,...(mission?{missionId:mission.id,expectedRevision:mission.r1Revision}:{})});
  }
  save(m,f,list,mode){if(f.countryCode && countryInfo(f.countryCode).index<0)fail('Selecciona un país válido.');if(this.state.countrySelection!==true){if(f.countryCode)fail('Actualiza el servicio del NAS para guardar el país.');const {countryCode,...legacy}=f;f=legacy;}else if(!m&&!f.countryCode)fail('Selecciona el país del cliente.');return this.mutate(m?'edit':'create',m,{mission:missionData(f,list),credential:credentialData(mode,f)});}
- async batch(action,id,data={}){if(!this.state.connected)fail('Conecta o actualiza el servicio comercial.');const tag=['tagDelete','tagUpdate'].includes(action),entity=(tag?this.state.tags:this.state.workers).find(x=>x.id===id);if(!entity)fail('No existe en la copia de servicio comercial.');
+ async batch(action,id,data={}){if(action==='settle'&&this.state.settlementFees!==true)fail('Instala la mejora de comisiones en TEST y reinicia whatsapp-local antes de registrar la liquidación.');if(!this.state.connected)fail('Conecta o actualiza el servicio comercial.');const tag=['tagDelete','tagUpdate'].includes(action),entity=(tag?this.state.tags:this.state.workers).find(x=>x.id===id);if(!entity)fail('No existe en la copia de servicio comercial.');
   let selected=this.state.missions.filter(m=>tag?m.tags.includes(id):m.workerId===id);
   if(action==='settle')selected=selected.filter(m=>m.status==='Completada'&&!m.isPaidToWorker&&m.workerPayUSD>0);
   if(action==='settle'&&!selected.length)fail('No hay saldo pendiente.');

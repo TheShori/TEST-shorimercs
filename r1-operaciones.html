@@ -53,6 +53,8 @@
   <script type="text/babel" data-type="module">
     import React, { useState, useEffect, useMemo, useRef } from 'react';
     import { createRoot } from 'react-dom/client';
+    import {feesFor, feeMonthLabels} from './r1-settlement-fees.mjs?v=45';
+    import {MonthComparison} from './r1-month-comparison.mjs?v=45';
     import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=44';
     import {useWAStatus, WAConnectionBanner} from './r1-wa-protection.mjs?v=42';
     import {
@@ -71,7 +73,7 @@
     // WHATSAPP_CENTER_1D7: UI separada, sin escrituras.
 
     // R1_INTEGRATION_TEST: formularios existentes; almacenamiento separado.
-    import { useMissionR1, R1IntegrationBar, R1CredentialCard, R1DeliveryPanel } from './r1-operaciones-ui.js?v=32-countries';
+    import { useMissionR1, R1IntegrationBar, R1CredentialCard, R1DeliveryPanel } from './r1-operaciones-ui.js?v=45';
     import { CountryPicker, CountryFlag, countryInfo } from './r1-countries.mjs?v=32';
     import { cleanPhoneInput, preparePhoneInput } from './r1-phone-input.mjs?v=19';
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
@@ -79,7 +81,7 @@
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
     import { AdminTools, MissionUtilities, MissionNotes, Profitability, loadLabel, improvementCall } from './r1-improvements.mjs?v=44';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
-    import { R1FinanceReport } from './r1-finance-report.mjs?v=44';
+    import { R1FinanceReport } from './r1-finance-report.mjs?v=45';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
 
     // This entry point must never fall through to the production write branches.
@@ -784,8 +786,9 @@
       const availableMonths = useMemo(() => {
         const monthSet = new Set([systemCurrentMonth]);
         missions.forEach(m => { if (m.monthYear) monthSet.add(m.monthYear); });
+        feeMonthLabels(workers).forEach(m => monthSet.add(m));
         return Array.from(monthSet).sort((a, b) => parseMonthYearSortValue(b) - parseMonthYearSortValue(a));
-      }, [missions, systemCurrentMonth]);
+      }, [missions, workers, systemCurrentMonth]);
 
       const creatorMissionCounts = useMemo(() => {
         const base = missions.filter(m => {
@@ -856,14 +859,15 @@
             totalEUR: totalStats.revenueEUR,
             totalUSDWorkerCost: totalStats.workerCostUSD,
             totalEURWorkerCost: totalStats.workerCostEUR,
-            netProfitEUR: totalStats.netProfitEUR,
+            settlementFeesEUR: feesFor(workers, month),
+            netProfitEUR: totalStats.netProfitEUR - feesFor(workers, month),
             missionCount: monthMissions.length,
             bizum: calcModalityStats(bizumMissions),
             paypal: calcModalityStats(paypalMissions)
           };
         });
         return summary;
-      }, [missions, availableMonths, fx.state]);
+      }, [missions, workers, availableMonths, fx.state]);
 
       // Analítica Global Interactiva para la Pestaña de Finanzas Mensuales
       const financeDashboardStats = useMemo(() => {
@@ -1439,7 +1443,7 @@
 
       const handleLiquidateWorker = async (workerId) => {
         if (IS_TEST_GITHUB) {
-          try { const result = await r1.batch('settle', workerId); showToast('✅ Liquidación confirmada: ' + (result.settlement.amountCentsUSD / 100).toFixed(2) + ' USD'); }
+          try { const result = await r1.batch('settle', workerId); showToast('✅ Liquidación confirmada: ' + (result.settlement.amountCentsUSD / 100).toFixed(2) + ' USD + comisión 3,99 EUR'); }
           catch (e) { showToast(e.message); }
           return;
         }
@@ -3098,7 +3102,12 @@
                     </div>
 
                     {isCreatorSession && <div className="r1-private"><R1FinanceReport authUser={authUser} missions={missions} workers={workers} month={financeSelectedMonth} months={availableMonths} summary={creatorFinancialsByMonth} fxState={fx.state} disabled={!fx.state || !r1.connected || r1.busy || r1.pending} /></div>}
+                    <div className="r1-private bg-slate-900 border border-slate-800 rounded-2xl p-4 text-sm">
+                      <strong className="text-amber-300">Comisiones de liquidaciones: €{formatMoney(feesFor(workers, financeSelectedMonth))}</strong>
+                      <p className="text-xs text-slate-400 mt-1">Descontadas del beneficio total y de la comparativa. Una comisión de 3,99 € por cada liquidación registrada desde esta mejora, en el mes del pago. El desglose por misión, etiqueta, mercenario y vía de cobro muestra el beneficio antes de estas comisiones. No se han añadido comisiones a pagos antiguos.</p>
+                    </div>
                     <Profitability authUser={authUser} missions={missions} month={financeSelectedMonth} fxState={fx.state} />
+                    <MonthComparison missions={missions.filter(m => !isTestClient(m.clientName))} month={financeSelectedMonth} fxState={fx.state} workers={workers} />
 
                     {/* 4 TARJETAS KPI RESUMEN EJECUTIVO */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -3602,7 +3611,7 @@
                             <CreditCard className="w-5 h-5 text-emerald-400" /> 💳 Liquidación y Pagos a Mercenarios
                           </h3>
                           <p className="text-xs text-slate-400 mt-0.5">
-                            Al pulsar <strong className="text-emerald-400">"Registrar liquidación"</strong>, se registra la liquidación real del mercenario y su saldo pendiente vuelve a $0 USD. Debes realizar el pago por tu cuenta; este botón no transfiere dinero.
+                            Al pulsar <strong className="text-emerald-400">"Registrar liquidación"</strong>, se registra la liquidación real del mercenario y su saldo pendiente vuelve a $0 USD. Debes realizar el pago por tu cuenta; este botón no transfiere dinero. Cada nueva liquidación registra además una comisión de PayPal de 3,99 € en el mes del pago, aunque incluya varias misiones.
                           </p>
                         </div>
                         <div className="bg-slate-950 border border-emerald-500/40 px-4 py-2.5 rounded-xl flex items-center gap-3 shrink-0">
@@ -3744,7 +3753,7 @@
                                     [...(w.paidHistory || [])].reverse().map((h, i) => (
                                       <div key={i} className="bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between text-[11px]">
                                         <span className="text-slate-300 truncate">{h.month} ({h.missionsCount} mis.)</span>
-                                        <span className="font-extrabold text-emerald-400 shrink-0 ml-2">$<span className="r1-private">{formatMoney(h.amountPaidUSD)}</span></span>
+                                        <span className="font-extrabold text-emerald-400 shrink-0 ml-2">$<span className="r1-private">{formatMoney(h.amountPaidUSD)}</span>{Number.isSafeInteger(h.feeCentsEUR) && <span className="block text-amber-300">+ €{formatMoney(h.feeCentsEUR / 100)} comisión</span>}</span>
                                       </div>
                                     ))
                                   ) : (

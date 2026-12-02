@@ -1,0 +1,4 @@
+import {madrid,monthKey} from './r1-fx-core.mjs?v=44';
+export function feeRows(workers){const seen=new Set(),rows=[];for(const w of workers||[])for(const p of w.paidHistory||[]){if(!p.id||seen.has(p.id)||!Number.isSafeInteger(p.feeCentsEUR)||p.feeCentsEUR<0||!Number.isFinite(p.at)||p.at<=0)continue;seen.add(p.id);rows.push({id:p.id,workerId:w.id,at:p.at,month:madrid(p.at).slice(0,7),day:Number(madrid(p.at).slice(8)),cents:p.feeCentsEUR});}return rows;}
+export function feesFor(workers,month,limit=31){const key=monthKey(month);return feeRows(workers).filter(p=>(month==='ALL'||p.month===key)&&p.day<=limit).reduce((s,p)=>s+p.cents,0)/100;}
+export function feeMonthLabels(workers){return [...new Set(feeRows(workers).map(p=>p.month))].map(k=>{const s=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(k+'-15T12:00:00Z')).replace(' de ',' ');return s[0].toUpperCase()+s.slice(1);});}
