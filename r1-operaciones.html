@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <link rel="stylesheet" href="./r1-mobile.css?v=31" />
-<link rel="stylesheet" href="./r1-mobile-compact.css?v=51" />
+<link rel="stylesheet" href="./r1-mobile-compact.css?v=52" />
 <style>body.r1-discreet .r1-private,body.r1-discreet .r1-private * {visibility:hidden!important} body.r1-discreet input,body.r1-discreet textarea,body.r1-discreet select {color:transparent!important;text-shadow:none!important} body.r1-discreet .fixed {visibility:hidden!important} body.r1-discreet [title] {pointer-events:none} body.r1-discreet [data-private] {visibility:hidden!important}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -82,7 +82,7 @@
     import { R1MissionCalendar } from './r1-mission-calendar.mjs?v=21';
     import { R1WorkerRanking } from './r1-worker-ranking.mjs?v=22';
     import { R1ReceiptPanel } from './r1-entregas-panel.mjs?v=18';
-    import { AdminTools, MissionUtilities, MissionNotes, loadLabel, improvementCall } from './r1-improvements.mjs?v=50';
+    import { AdminTools, MissionUtilities, MissionNotes, loadLabel, improvementCall } from './r1-improvements.mjs?v=52';
     import { R1MissionHistory } from './r1-mission-history.mjs?v=27';
     import { R1FinanceReport } from './r1-finance-report.mjs?v=45';
     import { R1ClientPortalAdmin } from './r1-client-portal-admin.mjs?v=25';
@@ -2545,6 +2545,7 @@
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {renderNotificationBell()}
+                    <div className="r1-bot-tools flex items-center gap-2 flex-wrap">
                     <button
                       type="button"
                       onClick={() => setIsBotModalOpen(true)}
@@ -2561,6 +2562,8 @@
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                       )}
                     </button>
+                    <AdminTools authUser={authUser} />
+                    </div>
                     <button onClick={() => setCreatorTab('tags')} className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-300 border border-slate-700 flex items-center gap-1.5"><Tag className="w-4 h-4" /> Etiquetas ({tags.length})</button>
                     <button onClick={() => setCreatorTab('workers')} className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 flex items-center gap-1.5">
                       <Users className="w-4 h-4 text-indigo-400" /> Mercs ({workers.length})
@@ -2597,7 +2600,7 @@
                 </div>
 
                 {isCreatorSession && ['finances','ranking'].includes(creatorTab) && <FXStatus fx={fx} period={creatorTab === 'finances' ? financeSelectedMonth : tagStatsPeriod} />}
-                {isCreatorSession && <AdminTools authUser={authUser} />}
+                
                 {creatorTab === 'ranking' ? (
                   <div className="space-y-6">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 rounded-2xl p-4">
@@ -3870,14 +3873,15 @@
                             <div data-admin-mission="true" id={"mission-"+m.id} key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
                               m.status === 'En Progreso' ? 'border-amber-500/50' : m.status === 'En Pausa' ? 'border-cyan-500/40' : m.status === 'Completada' ? 'border-emerald-500/30' : 'border-slate-800'
                             }`}>
-                              <div className="flex items-center justify-between gap-2 flex-wrap">
+                              <div className="r1-card-heading flex items-center justify-between gap-2 flex-wrap">
                                 <div className="flex items-center gap-1.5 flex-wrap">
                                   {getStatusBadge(m.status)}
                                   {getPriorityBadge(m.priority)}
                                   {renderPaymentMethodBadge(m)}
-                                  <span className="text-[10px] text-slate-500 font-semibold">{m.monthYear}</span>
+
                                 </div>
-                                <div className="flex items-center gap-1">
+                                <span className="r1-card-month text-[10px] text-slate-500 font-semibold">{m.monthYear}</span>
+                                <div className="r1-card-buttons flex items-center gap-1">
                                   <button type="button" onClick={()=>comfort.togglePin(m.id)} aria-pressed={comfort.pins.includes(m.id)} title={comfort.pins.includes(m.id)?'Quitar chincheta':'Fijar en mi vista'} aria-label={(comfort.pins.includes(m.id)?'Dejar de fijar ':'Fijar ')+m.missionTitle} className={`min-h-[44px] min-w-[44px] rounded-lg ${comfort.pins.includes(m.id)?'bg-amber-500/20 text-amber-300':'bg-slate-800 text-slate-400'}`}>📌</button>
                                   <button
                                     onClick={() => {

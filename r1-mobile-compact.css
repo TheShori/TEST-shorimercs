@@ -36,3 +36,17 @@
 @media (max-width:359px) {
   .r1-mobile-missions .r1-mobile-filter-fields,.r1-mobile-missions .r1-mission-actions {grid-template-columns:minmax(0,1fr)}
 }
+/* Revision from the iPhone review: readable fields and a coherent card header. */
+.r1-discreet-button {min-height:44px}
+@media (max-width:639px) {
+ .r1-mobile-missions .r1-mobile-filter-fields {grid-template-columns:minmax(0,1fr)}
+ .r1-mobile-missions .r1-mobile-mercs {flex-wrap:wrap;overflow:visible;gap:.375rem}
+ .r1-mobile-missions [data-admin-mission] .r1-card-heading {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.375rem .5rem;align-items:center}
+ .r1-card-heading > div:first-child {grid-column:1/-1;gap:.375rem}
+ .r1-mobile-missions [data-admin-mission] .r1-card-buttons {margin:0;gap:.25rem}
+ .r1-card-month {font-size:.75rem}
+ .r1-card-heading > div:first-child > button {min-height:44px;border-radius:.5rem}
+ .r1-card-heading > div:first-child > span {font-size:.6875rem}
+ .r1-mobile-pin-help {max-width:32rem}
+ .r1-mobile-missions .r1-mission-actions {grid-template-columns:minmax(0,1fr)}
+}
