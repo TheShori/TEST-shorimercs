@@ -70,6 +70,7 @@
     import {useAdminComfort, TemplateSearch} from './r1-comfort.mjs?v=49';
     import {SettlementReview} from './r1-settlement-review.mjs?v=46';
     import {MonthComparison} from './r1-month-comparison.mjs?v=45';
+    import {TagCharts} from './r1-tag-charts.mjs?v=62';
     import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=60';
     import {useWAStatus, WAConnectionBanner} from './r1-wa-protection.mjs?v=42';
     import {
@@ -3204,6 +3205,8 @@
                         </div>
                       </div>
                     </div>
+
+                    <TagCharts missions={missions.filter(m => !isTestClient(m.clientName))} tags={tags} period={financeSelectedMonth} />
 
                     {/* FILA CENTRAL DE GRÁFICOS INTERACTIVOS */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
