@@ -1,0 +1,118 @@
+/* Full TEST interface. Scoped to this page; semantic colors and custom tags remain intact. */
+body.r1-studio {--studio-bg:#090f1a;--studio-panel:#111c2c;--studio-line:#28384d;--studio-muted:#a2afc2;--studio-accent:#6ee7d0;background:var(--studio-bg);color:#e7edf7;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.5;color-scheme:dark;-webkit-font-smoothing:antialiased}
+.r1-studio #root {min-height:100dvh;background:radial-gradient(ellipse at 90% 0%,#12363b55,transparent 45%)}
+.r1-studio button,.r1-studio input,.r1-studio select,.r1-studio textarea {font:inherit}
+.r1-studio :is(input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),select,textarea) {font-size:16px;min-height:44px;background-color:#0a1321;border-color:#35465f;border-radius:12px;max-width:100%}
+.r1-studio input[type="checkbox"],.r1-studio input[type="radio"] {accent-color:#5eead4;width:18px;height:18px;flex-shrink:0}
+.r1-studio :is(button,input,select,textarea,summary):focus-visible {outline:2px solid #6ee7d0;outline-offset:3px}
+.r1-studio button:disabled {opacity:.45;cursor:not-allowed}
+.r1-studio button {transition:background-color .15s,border-color .15s,color .15s;touch-action:manipulation}
+.r1-studio h1,.r1-studio h2,.r1-studio h3,.r1-studio h4 {text-wrap:balance;letter-spacing:-.025em}
+.r1-studio :is(.r1-view,.r1-worker-space,.r1-studio-modal) .text-xs {font-size:13px;line-height:1.5}
+.r1-studio :is(.r1-view,.r1-worker-space,.r1-studio-modal) .text-\[10px\],.r1-studio :is(.r1-view,.r1-worker-space,.r1-studio-modal) .text-\[11px\] {font-size:12px;line-height:1.4}
+.r1-studio .text-slate-500 {color:#8c9bb2}
+.r1-studio .r1-view {min-width:0}
+.r1-studio .r1-view > .bg-slate-900,.r1-studio .r1-view > .grid > .bg-slate-900 {background:#111c2c;border-color:#293a50;border-radius:18px;box-shadow:none}
+.r1-studio .r1-view > .grid {gap:20px}
+.r1-studio .r1-view > .space-y-6,.r1-studio .r1-view > .grid > * {min-width:0}
+.r1-studio .r1-view h2 {font-size:24px}
+.r1-studio .r1-view h3 {font-size:17px;font-weight:700}
+.r1-studio .r1-design-header {background:linear-gradient(125deg,#183239 0%,#122032 55%,#111b2b 100%);border:1px solid #345363;padding:30px 32px}
+.r1-studio .r1-design-wordmark {letter-spacing:.25em;color:#a6d7ce}
+.r1-studio .r1-design-header h1 {font-size:32px;font-weight:750}
+.r1-studio .r1-design-header-actions button {font-size:13px;min-height:44px}
+.r1-studio .r1-design-header-actions > button.bg-indigo-600 {background:#77edd7;color:#092b26;border-radius:12px}
+.r1-studio .r1-design-header-actions .r1-bot-tools button {border-color:#3a5265;background:#16283a;color:#c5f6ee}
+.r1-studio .r1-design-nav > button {min-height:50px;font-weight:600;letter-spacing:-.01em}
+.r1-studio .r1-design-nav > button[aria-current="page"] {background:#1b3e40;color:#a7f3df;box-shadow:inset 3px 0 #6ee7d0}
+/* A stable desktop navigation rail; mobile retains all four visible destinations. */
+@media (min-width:1180px) {
+ .r1-studio main:has(.r1-design-shell) {max-width:1540px;padding:24px 28px 48px}
+ .r1-studio .r1-design-shell {display:grid;grid-template-columns:190px minmax(0,1fr);gap:24px;align-items:start}
+ .r1-studio .r1-design-shell > * {grid-column:2;margin-top:0!important;min-width:0}
+ .r1-studio .r1-design-shell > .r1-design-header {grid-column:1/-1}
+ .r1-studio .r1-design-shell > .r1-design-nav {grid-column:1;grid-row:2 / span 2;display:flex;flex-direction:column;position:sticky;top:24px;padding:8px;gap:8px;background:#111b29;border-color:#26394f}
+ .r1-studio .r1-design-nav > button {flex:none;justify-content:flex-start;padding:12px;white-space:normal;text-align:left}
+ .r1-studio .r1-design-nav > button:last-child {flex-wrap:wrap}
+ .r1-studio .r1-design-nav > button svg {flex-shrink:0}
+}
+/* Sales, financial overview and team profiles. */
+.r1-studio .r1-sales-view > div:first-child,.r1-studio .r1-finance-view > div:first-child {padding:24px;background:transparent;border:0;border-bottom:1px solid #2a3c50;border-radius:0}
+.r1-studio .r1-finance-view .r1-finance-kpis {gap:14px}
+.r1-studio .r1-finance-kpis > div {background:#122031;border:1px solid #2a3b50;border-radius:18px;padding:22px;box-shadow:none;position:relative;overflow:hidden}
+.r1-studio .r1-finance-kpis > div:before {content:"";position:absolute;left:0;top:20px;bottom:20px;width:3px;background:#5eead4;border-radius:3px}
+.r1-studio .r1-finance-kpis > div:nth-child(2):before {background:#fb7185}
+.r1-studio .r1-finance-kpis > div:nth-child(3) {background:#143334;border-color:#35625e}
+.r1-studio .r1-finance-kpis > div:nth-child(3):before {background:#fbbf24}
+.r1-studio .r1-finance-kpis > div:nth-child(4):before {background:#a5b4fc}
+.r1-studio .r1-finance-kpis .text-3xl,.r1-studio .r1-finance-kpis .text-2xl {font-size:clamp(23px,2.1vw,32px);letter-spacing:-.04em;font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.r1-studio .r1-finance-kpis > div > div:first-child {font-size:12px;letter-spacing:.035em;text-transform:uppercase;gap:10px}
+.r1-studio .r1-sales-view .rounded-xl.bg-slate-950 {border-color:#2b3c52;border-radius:14px}
+.r1-studio .r1-team-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+.r1-studio .r1-team-grid > div {background:#122031;border:1px solid #2b3d52;border-radius:20px;padding:22px;box-shadow:none}
+.r1-studio .r1-team-grid h4 {font-size:18px}
+.r1-studio .r1-team-grid .grid > div {background:#0b1524;border-color:#26384d;border-radius:12px;padding:12px}
+.r1-studio .r1-team-grid .grid > div > div:last-child {font-size:17px;font-variant-numeric:tabular-nums}
+.r1-studio .r1-tags-view > .grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.r1-studio .r1-tags-view form button[type="submit"] {background:#6ee7d0;color:#082f29;min-height:48px;box-shadow:none;border-radius:12px}
+.r1-studio .r1-tags-view .overflow-y-auto {scrollbar-width:thin;scrollbar-color:#466175 #0b1524}
+/* Mission workspace: coordinated with the previously approved card structure. */
+.r1-studio .r1-mobile-filters {border:1px solid #2d4055;background:#122031;padding:18px!important}
+.r1-studio .r1-mobile-filters button {min-height:44px}
+.r1-studio .r1-mobile-filters .bg-indigo-600 {background:#225350;color:#bcfff0}
+.r1-studio .r1-mobile-mercs button {border-radius:24px;padding:9px 16px}
+.r1-studio [data-admin-mission] {background:linear-gradient(140deg,#142235,#101b2a);border:1px solid #2c4056;border-radius:20px;box-shadow:0 12px 30px #0002;padding:22px}
+.r1-studio .r1-mobile-folds summary {min-height:44px}
+.r1-studio .r1-card-identity h3 {font-size:21px}
+.r1-studio .r1-card-money > span {font-variant-numeric:tabular-nums}
+/* Worker experience. */
+.r1-studio .r1-worker-space {max-width:800px}
+.r1-studio .r1-worker-space > div:first-child {padding:22px;background:linear-gradient(120deg,#19343b,#142137);border:1px solid #335667;border-radius:20px;box-shadow:none}
+.r1-studio .r1-worker-space > div:first-child h2 {font-size:22px}
+.r1-studio .r1-worker-nav {background:#111c2c;border-color:#304258;border-radius:14px;padding:6px;gap:6px}
+.r1-studio .r1-worker-nav > button {min-height:48px;font-size:13px;border-radius:10px}
+.r1-studio .r1-worker-nav > button span {white-space:normal;overflow:visible}
+.r1-studio .r1-worker-nav > button.bg-indigo-600 {background:#225350;color:#b9ffef;box-shadow:none}
+.r1-studio [data-worker-mission] {background:#122031;border-radius:20px;padding:22px;box-shadow:0 12px 32px #0002}
+.r1-studio [data-worker-mission] h3 {font-size:21px;line-height:1.35}
+.r1-studio [data-worker-mission] button {min-height:44px}
+/* Authentication and dialogs share the same visual language. */
+.r1-studio .r1-login {background:radial-gradient(ellipse at top,#193b43 0%,#0d1728 45%,#080f1c 100%);padding:24px;min-height:100dvh}
+.r1-studio .r1-login > div {max-width:460px;background:#101e30;border-color:#375169;border-radius:26px;padding:36px;box-shadow:0 30px 100px #0006}
+.r1-studio .r1-login > div > div:first-child > div:first-child {background:#1d4749;color:#93f5dc;border:1px solid #43746d;border-radius:18px;width:60px;height:60px;margin-bottom:20px}
+.r1-login-brand {font-size:11px;font-weight:800;letter-spacing:.25em;color:#8bdccb;padding-bottom:8px}
+.r1-studio .r1-login h1 {font-size:30px;line-height:1.2;letter-spacing:-.04em}
+.r1-studio .r1-login p {font-size:14px;line-height:1.6}
+.r1-studio .r1-login label {text-transform:none;font-size:14px;color:#c5d0e0;font-weight:600}
+.r1-studio .r1-login button[type="submit"] {background:#6ee7d0;color:#082f29;box-shadow:none;min-height:50px;border-radius:12px;font-size:15px}
+.r1-studio .r1-studio-modal {background:#030913c9;backdrop-filter:blur(12px);padding:20px}
+.r1-studio .r1-studio-modal > div {background:#122031;border:1px solid #3b5068;border-radius:22px;box-shadow:0 30px 100px #0008;padding:26px;max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+.r1-studio .r1-studio-modal h3 {font-size:21px;font-weight:700}
+.r1-studio .r1-studio-modal label {font-size:14px;line-height:1.5}
+.r1-studio .r1-studio-modal button {min-height:44px}
+.r1-studio .r1-studio-modal form button[type="submit"] {background:#6ee7d0;color:#082f29;border-color:#6ee7d0;box-shadow:none;font-size:14px}
+.r1-studio dialog {background:#122031;color:#e7edf7;border:1px solid #3b5068;border-radius:22px;max-height:88dvh;box-shadow:0 30px 100px #0008}
+.r1-studio dialog::backdrop {background:#030913c9;backdrop-filter:blur(8px)}
+.r1-studio .r1-tool-box {background:#101d2e;border-color:#30445a;border-radius:16px}
+.r1-studio .r1-tool-summary {min-height:44px;line-height:1.5}
+@media (max-width:767px) {
+ .r1-studio .r1-design-header {padding:22px}
+ .r1-studio .r1-design-header h1 {font-size:27px}
+ .r1-studio .r1-tags-view > .grid,.r1-studio .r1-team-grid {grid-template-columns:minmax(0,1fr)}
+ .r1-studio .r1-finance-kpis {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .r1-studio .r1-finance-kpis > div {padding:16px}
+ .r1-studio .r1-finance-kpis .text-3xl,.r1-studio .r1-finance-kpis .text-2xl {font-size:24px}
+ .r1-studio .r1-finance-kpis > div > div:first-child {align-items:flex-start;flex-wrap:wrap}
+ .r1-studio .r1-finance-kpis > div > div:last-child {flex-wrap:wrap;gap:4px}
+ .r1-studio .r1-sales-view > div:first-child,.r1-studio .r1-finance-view > div:first-child {padding:8px 0 18px}
+ .r1-studio .r1-view h2 {font-size:22px}
+ .r1-studio [data-admin-mission],.r1-studio [data-worker-mission] {padding:16px;border-radius:16px}
+ .r1-studio .r1-worker-space > div:first-child {padding:16px}
+ .r1-studio .r1-worker-space > div:first-child h2 {font-size:19px}
+ .r1-studio .r1-studio-modal {padding:10px;align-items:center}
+ .r1-studio .r1-studio-modal > div {padding:18px;border-radius:18px;margin:0;max-height:calc(100dvh - 20px)}
+ .r1-studio .r1-login > div {padding:26px}
+ .r1-studio .r1-login h1 {font-size:27px}
+}
+@media (max-width:359px) {.r1-studio .r1-finance-kpis {grid-template-columns:minmax(0,1fr)}.r1-studio .r1-worker-nav > button {flex-direction:column}}
+@media (prefers-reduced-motion:reduce) {.r1-studio * {animation:none!important;transition:none!important;scroll-behavior:auto!important}}
