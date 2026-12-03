@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <link rel="stylesheet" href="./r1-mobile.css?v=31" />
-<link rel="stylesheet" href="./r1-mobile-compact.css?v=52" />
+<link rel="stylesheet" href="./r1-mobile-compact.css?v=53" />
 <style>body.r1-discreet .r1-private,body.r1-discreet .r1-private * {visibility:hidden!important} body.r1-discreet input,body.r1-discreet textarea,body.r1-discreet select {color:transparent!important;text-shadow:none!important} body.r1-discreet .fixed {visibility:hidden!important} body.r1-discreet [title] {pointer-events:none} body.r1-discreet [data-private] {visibility:hidden!important}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -3873,58 +3873,7 @@
                             <div data-admin-mission="true" id={"mission-"+m.id} key={m.id} className={`bg-slate-900 rounded-2xl p-4 space-y-3 shadow-xl border transition ${
                               m.status === 'En Progreso' ? 'border-amber-500/50' : m.status === 'En Pausa' ? 'border-cyan-500/40' : m.status === 'Completada' ? 'border-emerald-500/30' : 'border-slate-800'
                             }`}>
-                              <div className="r1-card-heading flex items-center justify-between gap-2 flex-wrap">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  {getStatusBadge(m.status)}
-                                  {getPriorityBadge(m.priority)}
-                                  {renderPaymentMethodBadge(m)}
-
-                                </div>
-                                <span className="r1-card-month text-[10px] text-slate-500 font-semibold">{m.monthYear}</span>
-                                <div className="r1-card-buttons flex items-center gap-1">
-                                  <button type="button" onClick={()=>comfort.togglePin(m.id)} aria-pressed={comfort.pins.includes(m.id)} title={comfort.pins.includes(m.id)?'Quitar chincheta':'Fijar en mi vista'} aria-label={(comfort.pins.includes(m.id)?'Dejar de fijar ':'Fijar ')+m.missionTitle} className={`min-h-[44px] min-w-[44px] rounded-lg ${comfort.pins.includes(m.id)?'bg-amber-500/20 text-amber-300':'bg-slate-800 text-slate-400'}`}>📌</button>
-                                  <button
-                                    onClick={() => {
-                                      if (IS_TEST_GITHUB && !r1.isManaged(m)) { showToast('Actualiza para cargar la misión desde el servicio.'); return; }
-                                      setEditingMission(m);
-                                      setNewChecklistItemText('');
-                                      setMissionForm({
-                                        clientName: m.clientName || '',
-                                        countryCode: m.countryCode || '',
-                                        clientPhone: m.clientPhone || m.clientContact || '',
-                                        clientContact: m.clientPhone || m.clientContact || '',
-                                        missionTitle: m.missionTitle || '',
-                                        gameCategory: m.gameCategory || 'Exploración de Actos',
-                                        accountUser: m.accountUser || '',
-                                        accountPass: IS_TEST_GITHUB ? '' : (decryptPassword(m.accountPass) || ''),
-                                        loginMethod: m.loginMethod || 'Kabam ID',
-                                        instructions: m.instructions || '',
-                                        priority: m.priority || 'Normal',
-                                        workerId: m.workerId || 'unassigned',
-                                        priceTotalEUR: String(m.priceTotalEUR ?? ''),
-                                        workerPayUSD: String(m.workerPayUSD ?? ''),
-                                        paymentMethod: getMissionPaymentMethod(m),
-                                        tags: getMissionTagIds(m),
-                                        checklist: getMissionChecklist(m)
-                                      });
-                                      setIsMissionModalOpen(true);
-                                    }}
-                                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
-                                    title="Editar Misión"
-                                  >
-                                    <Edit3 className="w-3.5 h-3.5" />
-                                  </button>
-                                  <button
-                                    onClick={() => setMissionToDelete(m)}
-                                    className="p-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white"
-                                    title="Mover a papelera"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                </div>
-                              </div>
-
-                              <div>
+                              <div className="r1-card-identity">
                                 <div className="flex items-center gap-1.5 flex-wrap mb-1.5">{renderMissionTags(m)}</div>
                                 <h3 className="text-base font-extrabold text-white"><span className="r1-private">{m.missionTitle}</span></h3>
                                 <div className="flex items-center gap-2 flex-wrap mt-1 text-xs text-slate-300">
@@ -3939,6 +3888,15 @@
                                       <Timer className="w-3 h-3" /> {formatDuration(effectiveMs)}
                                     </span>
                                   )}
+                                </div>
+                              </div>
+
+                              <div className="r1-card-heading flex items-center justify-between gap-2 flex-wrap">
+                                <div className="r1-card-status flex items-center gap-1.5 flex-wrap">
+                                  {getStatusBadge(m.status)}
+                                  {getPriorityBadge(m.priority)}
+                                  {renderPaymentMethodBadge(m)}
+
                                 </div>
                               </div>
 
@@ -3981,16 +3939,16 @@
                               )}
 
                               {/* Barra inferior de finanzas y reasignación rápida */}
-                              <div className="pt-2 border-t border-slate-800 flex flex-col justify-between gap-2.5">
-                                <div className="flex items-center gap-2 text-xs flex-wrap">
+                              <div className="r1-card-footer pt-2 border-t border-slate-800 flex flex-col justify-between gap-2.5">
+                                <div className="r1-card-money flex items-center gap-2 text-xs flex-wrap">
                                   <span className="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-extrabold">
-                                    Cobro: €<span className="r1-private">{formatMoney(m.priceTotalEUR)}</span>
+                                    <small>Cobro</small> €<span className="r1-private">{formatMoney(m.priceTotalEUR)}</span>
                                   </span>
                                   <span className="px-2 py-1 rounded bg-rose-500/10 text-rose-300 border border-rose-500/20 font-bold">
-                                    Merc: $<span className="r1-private">{formatMoney(displayWorkerPay)}</span> {m.isPaidToWorker ? '(Pagado)' : ''}
+                                    <small>Merc</small> $<span className="r1-private">{formatMoney(displayWorkerPay)}</span> {m.isPaidToWorker ? '(Pagado)' : ''}
                                   </span>
                                   <span className="px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 font-extrabold">
-                                    Puro: €<span className="r1-private">{formatMoney(netEUR)}</span>
+                                    <small>Puro</small> €<span className="r1-private">{formatMoney(netEUR)}</span>
                                   </span>
                                 </div>
 
@@ -4019,6 +3977,50 @@
                                     <option value="Completada">✓ Completada</option>
                                   </select>
                                 <p className="r1-workload r1-private">{assignedWorker ? loadLabel(assignedWorker,missions) : "Sin mercenario asignado"}</p>
+                                </div>
+                              </div>
+                              <div className="r1-card-admin-actions flex items-center justify-between gap-2">
+                                <span className="r1-card-month text-[10px] text-slate-500 font-semibold">{m.monthYear}</span>
+                                <div className="r1-card-buttons flex items-center gap-1">
+                                  <button type="button" onClick={()=>comfort.togglePin(m.id)} aria-pressed={comfort.pins.includes(m.id)} title={comfort.pins.includes(m.id)?'Quitar chincheta':'Fijar en mi vista'} aria-label={(comfort.pins.includes(m.id)?'Dejar de fijar ':'Fijar ')+m.missionTitle} className={`min-h-[44px] min-w-[44px] rounded-lg ${comfort.pins.includes(m.id)?'bg-amber-500/20 text-amber-300':'bg-slate-800 text-slate-400'}`}>📌</button>
+                                  <button
+                                    onClick={() => {
+                                      if (IS_TEST_GITHUB && !r1.isManaged(m)) { showToast('Actualiza para cargar la misión desde el servicio.'); return; }
+                                      setEditingMission(m);
+                                      setNewChecklistItemText('');
+                                      setMissionForm({
+                                        clientName: m.clientName || '',
+                                        countryCode: m.countryCode || '',
+                                        clientPhone: m.clientPhone || m.clientContact || '',
+                                        clientContact: m.clientPhone || m.clientContact || '',
+                                        missionTitle: m.missionTitle || '',
+                                        gameCategory: m.gameCategory || 'Exploración de Actos',
+                                        accountUser: m.accountUser || '',
+                                        accountPass: IS_TEST_GITHUB ? '' : (decryptPassword(m.accountPass) || ''),
+                                        loginMethod: m.loginMethod || 'Kabam ID',
+                                        instructions: m.instructions || '',
+                                        priority: m.priority || 'Normal',
+                                        workerId: m.workerId || 'unassigned',
+                                        priceTotalEUR: String(m.priceTotalEUR ?? ''),
+                                        workerPayUSD: String(m.workerPayUSD ?? ''),
+                                        paymentMethod: getMissionPaymentMethod(m),
+                                        tags: getMissionTagIds(m),
+                                        checklist: getMissionChecklist(m)
+                                      });
+                                      setIsMissionModalOpen(true);
+                                    }}
+                                    className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200"
+                                    title="Editar Misión"
+                                  >
+                                    <Edit3 className="w-3.5 h-3.5" />
+                                  </button>
+                                  <button
+                                    onClick={() => setMissionToDelete(m)}
+                                    className="p-2 rounded-lg bg-slate-800 hover:bg-rose-600 text-slate-200 hover:text-white"
+                                    title="Mover a papelera"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
                                 </div>
                               </div>
                             </div>

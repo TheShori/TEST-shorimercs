@@ -50,3 +50,31 @@
  .r1-mobile-pin-help {max-width:32rem}
  .r1-mobile-missions .r1-mission-actions {grid-template-columns:minmax(0,1fr)}
 }
+.r1-card-money small {font-size:inherit}
+@media (max-width:639px) {
+ .r1-mobile-missions [data-admin-mission] {padding:1rem;border-color:#334155;border-left:3px solid #475569;background:#0f172a}
+ .r1-mobile-missions [data-admin-mission] > * + * {margin-top:.75rem!important}
+ .r1-mobile-missions [data-admin-mission] .r1-card-identity h3 {font-size:1.125rem;line-height:1.35;margin:.375rem 0}
+ .r1-card-identity > div:last-child {gap:.375rem .625rem;line-height:1.6}
+ .r1-card-identity > div:last-child > span {background:transparent;border:0;padding:0;font-size:.8125rem}
+ .r1-card-identity > div:last-child > span:first-child {width:100%;font-size:.875rem}
+ .r1-mobile-missions [data-admin-mission] .r1-card-heading {display:block;border-top:1px solid #1e293b;padding-top:.375rem}
+ .r1-card-heading .r1-card-status {display:flex;justify-content:flex-start;gap:.5rem;align-items:center}
+ .r1-card-status > span {border:0;background:transparent;padding:0;font-size:.75rem!important}
+ .r1-card-heading .r1-card-status > button {margin-left:auto;background:transparent;border-color:#334155;padding:0 .5rem;font-size:.75rem;min-height:44px}
+ .r1-mobile-missions .r1-mobile-folds {gap:0;border-top:1px solid #1e293b;border-bottom:1px solid #1e293b}
+ .r1-mobile-missions .r1-mobile-folds details {border:0!important;background:transparent!important;border-radius:0!important}
+ .r1-mobile-folds summary {padding:.625rem .25rem;font-size:.8125rem}
+ .r1-mobile-credentials > div {border:0;background:transparent;padding:0!important}
+ .r1-mobile-credentials > div > button {background:#1e293b;border:1px solid #334155;font-size:.8125rem;padding:.5rem .75rem}
+ .r1-mobile-missions .r1-card-money {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;padding:.25rem 0}
+ .r1-card-money > span {background:transparent;border:0;border-radius:0;padding:0;font-size:1rem;overflow-wrap:anywhere;line-height:1.5}
+ .r1-card-money > span + span {border-left:1px solid #334155;padding-left:.625rem}
+ .r1-card-money small {display:block;color:#94a3b8;font-size:.75rem;font-weight:500}
+ .r1-mobile-missions .r1-mission-actions > select {background:#020617;color:#e2e8f0;border-color:#334155;border-radius:.625rem;font-weight:600}
+ .r1-mobile-missions [data-admin-mission] .r1-card-admin-actions {border-top:1px solid #1e293b;padding-top:.5rem;margin-top:.75rem!important}
+ .r1-card-admin-actions .r1-card-buttons {gap:.25rem}
+ .r1-card-admin-actions button {display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid #334155;border-radius:.5rem}
+ .r1-card-admin-actions button[aria-pressed="true"] {background:#78350f;color:#fde68a}
+ .r1-card-admin-actions svg {width:16px;height:16px}
+}
