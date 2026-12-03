@@ -1,0 +1,43 @@
+/* Visual refinements shared by admin and worker views. */
+.r1-studio {--r1-revenue:#5eead4;--r1-cost:#fb7185;--r1-profit:#fbbf24}
+.r1-studio [data-mission-state]{border-left-width:4px!important;border-left-color:#818cf8!important}
+.r1-studio [data-mission-state="En Progreso"]{border-left-color:#fbbf24!important}
+.r1-studio [data-mission-state="En Pausa"]{border-left-color:#22d3ee!important}
+.r1-studio [data-mission-state="Completada"]{border-left-color:#34d399!important}
+.r1-finance-view .text-emerald-400,.r1-finance-view .text-emerald-300{color:var(--r1-revenue)}
+.r1-finance-view .text-rose-400,.r1-finance-view .text-rose-300{color:var(--r1-cost)}
+.r1-finance-view .text-amber-300,.r1-finance-view .text-yellow-300{color:var(--r1-profit)}
+.r1-month-chart .from-emerald-600{background:var(--r1-revenue)!important;box-shadow:none!important}
+.r1-month-chart .from-rose-600{background:var(--r1-cost)!important;box-shadow:none!important}
+.r1-month-chart .from-amber-500{background:var(--r1-profit)!important;box-shadow:none!important}
+.r1-month-chart .border-dashed{border-style:solid;border-color:rgba(148,163,184,.10)}
+.r1-month-chart [role="button"]:focus-visible{outline:2px solid #5eead4;outline-offset:3px}
+.r1-month-chart [role="button"]:focus .pointer-events-none{opacity:1}
+.r1-month-chart [role="button"] [class*="text-[9px]"]{font-size:11px;font-variant-numeric:tabular-nums}
+.r1-finance-kpis>div{box-shadow:none!important}
+.r1-finance-kpis>div:nth-child(1){border-top-color:var(--r1-revenue)!important}
+.r1-finance-kpis>div:nth-child(2){border-top-color:var(--r1-cost)!important}
+.r1-finance-kpis>div:nth-child(3){border-top-color:var(--r1-profit)!important}
+.r1-form-block{min-width:0;margin:0;padding:16px;border:1px solid #2b3a4d;border-radius:16px;background:#0b1524}
+.r1-form-block+ .r1-form-block{margin-top:20px}
+.r1-form-block legend{font-size:14px;font-weight:750;color:#99f6e4;padding:0 8px;letter-spacing:.025em}
+.r1-modal-fields{display:flex;flex-direction:column;gap:16px;min-width:0}
+.r1-sheet-form [data-modal-footer]{background:#101b2c;padding-top:14px;padding-bottom:4px;border-top:1px solid #304055}
+@media(max-width:640px){
+ .r1-studio .r1-studio-modal{align-items:flex-end!important;padding:0!important;overflow:hidden!important}
+ .r1-studio .r1-studio-modal>div,.r1-studio .r1-studio-modal>form{width:100%!important;max-width:100%!important;margin:0!important;border-radius:24px 24px 0 0!important;max-height:94vh!important;max-height:94dvh!important;padding:20px 16px max(16px,env(safe-area-inset-bottom))!important;overflow-y:auto;overscroll-behavior:contain}
+ .r1-studio .r1-studio-modal>div:has(>.r1-sheet-form){display:flex;flex-direction:column;overflow:hidden!important}
+ .r1-studio .r1-studio-modal>div:has(>.r1-sheet-form)>:not(form){flex-shrink:0}
+ .r1-studio .r1-studio-modal .r1-sheet-form{display:flex;flex-direction:column;min-height:0;overflow:hidden;gap:14px}
+ .r1-studio .r1-studio-modal .r1-sheet-form> .r1-modal-fields{overflow-y:auto;min-height:0;padding:4px 2px 12px;overscroll-behavior:contain}
+ .r1-studio .r1-studio-modal .r1-sheet-form>[data-modal-footer]{flex-shrink:0;margin-top:0!important;padding-top:12px;padding-bottom:0;position:relative;z-index:2}
+ .r1-sheet-form>[data-modal-footer]>button[title="Guardar plantilla"]{font-size:12px;padding:8px;min-height:36px}
+ .r1-sheet-form>[data-modal-footer]>div{flex:1;justify-content:flex-end}
+ .r1-sheet-form>[data-modal-footer] button{min-height:44px}
+ .r1-form-block{padding:14px 10px}
+ .r1-month-chart>div{gap:4px;overflow-x:auto;justify-content:flex-start;padding-top:100px;height:340px}
+ .r1-month-chart [role="button"]{min-width:72px}
+}
+.r1-chart-exact{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;border-top:1px solid #253245;padding-top:12px;font-variant-numeric:tabular-nums}
+.r1-chart-exact strong{width:100%;color:#e2e8f0}
+@media(max-width:640px){.r1-studio dialog[open]{margin:auto 0 0;width:100%;max-width:100%;max-height:94dvh;border-radius:24px 24px 0 0;padding-bottom:max(16px,env(safe-area-inset-bottom))}}
