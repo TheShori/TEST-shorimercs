@@ -39,6 +39,16 @@
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     body { -webkit-tap-highlight-color: transparent; }
   </style>
+  <script>
+    // Remove only drafts from this retired TEST feature on the next visit.
+    try {
+      const prefix = 'mcoc-mission-draft-v55:' + location.pathname + ':';
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith(prefix)) localStorage.removeItem(key);
+      }
+    } catch (_) {}
+  </script>
 </head>
 <body class="bg-slate-950 text-slate-100 select-none sm:select-auto">
   <div id="root"></div>
@@ -53,7 +63,6 @@
 
   <script type="text/babel" data-type="module">
     import React, { useState, useEffect, useMemo, useRef } from 'react';
-    import {useMissionDraft, DraftNotice} from './r1-mission-draft.mjs?v=55';
     import { createRoot } from 'react-dom/client';
     import {feesFor, feeMonthLabels} from './r1-settlement-fees.mjs?v=45';
     import {useAdminComfort, TemplateSearch} from './r1-comfort.mjs?v=49';
@@ -586,7 +595,6 @@
       const handleTestMakeWebhook = () => showToast('Los avisos se gestionan desde el NAS.');
 
       const isCreatorSession = authUser?.email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
-      const missionDraft = useMissionDraft({uid:authUser?.uid,enabled:isCreatorSession,open:isMissionModalOpen,editing:!!editingMission,form:missionForm,pending:newChecklistItemText,result:r1.result,onRestore:d=>{setMissionForm(prev=>({...prev,...d.form,accountUser:'',accountPass:''}));setNewChecklistItemText(d.pending);}});
       const comfort = useAdminComfort({uid:authUser?.uid, enabled:isCreatorSession, ready:r1.connected,
         view:{creatorTab,statusFilter,tagFilter,workerFilter,monthFilter,tagStatsPeriod,financeSelectedMonth,searchQuery},
         onRestore:v=>{const setters={creatorTab:setCreatorTab,statusFilter:setStatusFilter,tagFilter:setTagFilter,workerFilter:setWorkerFilter,monthFilter:setMonthFilter,tagStatsPeriod:setTagStatsPeriod,financeSelectedMonth:setFinanceSelectedMonth,searchQuery:setSearchQuery};Object.entries({creatorTab:"missions",statusFilter:"ACTIVE",tagFilter:"ALL",workerFilter:"ALL",monthFilter:"ALL",tagStatsPeriod:getSalesCurrentMonth(),financeSelectedMonth:getSalesCurrentMonth(),searchQuery:"",...v}).forEach(([k,value])=>setters[k]?.(value));}
@@ -1493,7 +1501,6 @@
 
       const handleSaveMission = async (e) => {
         e.preventDefault();
-        if (!editingMission && missionDraft.offer) { showToast('Recupera o descarta el borrador anterior antes de guardar.'); return; }
         if (!missionForm.clientName.trim() || !missionForm.missionTitle.trim()) { showToast('⚠️ Faltan datos requeridos'); return; }
 
         let cleanClientPhone;
@@ -1507,13 +1514,13 @@
             text: newChecklistItemText.trim(),
             done: false
           });
+          setNewChecklistItemText('');
         }
 
         if (IS_TEST_GITHUB) {
           if (editingMission && !r1.isManaged(editingMission)) { showToast('Actualiza para cargar la misión desde el servicio.'); return; }
           try {
             await r1.save(editingMission, {...missionForm, clientPhone: cleanClientPhone, clientContact: cleanClientPhone}, finalChecklist, r1CredentialMode);
-            setNewChecklistItemText('');
             setMissionForm(prev=>({...prev,accountUser:'',accountPass:''}));
             setIsMissionModalOpen(false);
             showToast('✅ Misión TEST guardada por Node.js. Consulta el panel R1.');
@@ -4058,7 +4065,6 @@
                   <button onClick={() => setIsMissionModalOpen(false)} className="text-slate-400 hover:text-white text-sm font-bold px-2">✕</button>
                 </div>
 
-                {!editingMission && <DraftNotice draft={missionDraft} />}
                 {!editingMission && templates.length > 0 && <TemplateSearch templates={templates} onSelect={handleSelectTemplate} />}
 
                 <form onSubmit={handleSaveMission} className="space-y-4 text-xs">
