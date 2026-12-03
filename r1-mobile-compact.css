@@ -1,0 +1,38 @@
+/* Desktop keeps the existing stacked disclosures. */
+.r1-mobile-folds {display:contents}
+@media (min-width:640px) {.r1-mobile-folds > * {margin-top:.75rem}}
+@media (max-width:639px) {
+  .r1-mobile-missions {font-size:1rem}
+  .r1-mobile-missions > * + * {margin-top:.625rem!important}
+  .r1-mobile-filters {padding:.625rem!important;border-radius:.875rem}
+  .r1-mobile-filters button {min-height:44px}
+  .r1-mobile-filter-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .r1-mobile-filter-fields > div {grid-column:1/-1}
+  .r1-mobile-filter-fields input,.r1-mobile-filter-fields select {font-size:16px;min-height:44px;min-width:0;width:100%;padding-top:.5rem;padding-bottom:.5rem}
+  .r1-mobile-mercs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.375rem;padding-bottom:.25rem;scrollbar-width:thin}
+  .r1-mobile-mercs button {flex:none;min-height:44px;font-size:.8125rem;padding:.5rem .625rem}
+  .r1-mobile-pin-help {line-height:1.35;font-size:.75rem}
+  .r1-mobile-missions [data-admin-mission] {padding:.75rem;border-radius:.875rem;box-shadow:none}
+  .r1-mobile-missions [data-admin-mission] > * + * {margin-top:.5rem!important}
+  .r1-mobile-missions [data-admin-mission] h3 {font-size:1rem;line-height:1.35}
+  .r1-mobile-missions [data-admin-mission] button {min-height:44px;min-width:44px}
+  .r1-mobile-missions [data-admin-mission] > div:first-child {gap:.375rem}
+  .r1-mobile-missions [data-admin-mission] > div:first-child > div:last-child {margin-left:auto}
+  .r1-mobile-folds {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;align-items:start}
+  .r1-mobile-folds > * {min-width:0;margin:0!important}
+  .r1-mobile-folds details {padding:0!important;border-radius:.625rem!important}
+  .r1-mobile-folds summary {min-height:44px!important;padding:.625rem .5rem;font-size:.8125rem;line-height:1.5;cursor:pointer}
+  .r1-mobile-folds > details[open],.r1-mobile-folds > div:has(details[open]) {grid-column:1/-1}
+  .r1-mobile-folds details[open] > :not(summary) {margin:.5rem!important}
+  .r1-mobile-credentials > div {padding:.5rem!important}
+  .r1-mobile-credentials > div:has(> button) {display:flex;align-items:center;justify-content:space-between;gap:.5rem}
+  .r1-mobile-credentials > div > strong {font-size:.875rem;margin:0}
+  .r1-mobile-credentials > div > button {margin:0!important;flex-shrink:0}
+  .r1-mobile-missions .r1-mission-actions {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .r1-mobile-missions .r1-mission-actions > select {min-height:44px;padding:.5rem .375rem;font-size:16px}
+  .r1-mobile-missions .r1-workload {font-size:.75rem;line-height:1.3}
+}
+/* Extra narrow screens keep full-width selectors for legibility. */
+@media (max-width:359px) {
+  .r1-mobile-filter-fields,.r1-mobile-missions .r1-mission-actions {grid-template-columns:minmax(0,1fr)}
+}
