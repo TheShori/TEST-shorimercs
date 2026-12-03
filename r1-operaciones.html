@@ -70,7 +70,7 @@
     import {useAdminComfort, TemplateSearch} from './r1-comfort.mjs?v=49';
     import {SettlementReview} from './r1-settlement-review.mjs?v=46';
     import {MonthComparison} from './r1-month-comparison.mjs?v=45';
-    import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=44';
+    import {useFX, rateFor, FXStatus} from './r1-fx.mjs?v=60';
     import {useWAStatus, WAConnectionBanner} from './r1-wa-protection.mjs?v=42';
     import {
       Shield, Sword, CheckCircle2, Clock, Plus, Copy, Eye, EyeOff, Play, Pause, Check,
@@ -2612,7 +2612,7 @@
                   </button>
                 </div>
 
-                {isCreatorSession && ['finances','ranking'].includes(creatorTab) && <FXStatus fx={fx} period={creatorTab === 'finances' ? financeSelectedMonth : tagStatsPeriod} />}
+                
                 
                 {creatorTab === 'ranking' ? (
                   <div className="r1-view r1-sales-view space-y-6">
@@ -3643,9 +3643,6 @@
                           <h3 className="font-extrabold text-white text-base flex items-center gap-2">
                             <CreditCard className="w-5 h-5 text-emerald-400" /> 💳 Liquidación y Pagos a Mercenarios
                           </h3>
-                          <p className="text-xs text-slate-400 mt-0.5">
-                            Al pulsar <strong className="text-emerald-400">"Registrar liquidación"</strong>, se registra la liquidación real del mercenario y su saldo pendiente vuelve a $0 USD. Debes realizar el pago por tu cuenta; este botón no transfiere dinero. Cada nueva liquidación registra además una comisión de PayPal de 3,99 € en el mes del pago, aunque incluya varias misiones.
-                          </p>
                         </div>
                         <div className="bg-slate-950 border border-emerald-500/40 px-4 py-2.5 rounded-xl flex items-center gap-3 shrink-0">
                           <span className="text-xs font-bold text-slate-400">Total Pendiente Global:</span>
@@ -3869,7 +3866,6 @@
                     <div className="r1-mobile-mercs flex flex-wrap gap-2" aria-label="Filtros rápidos por merc">
                       {[{id:'ALL',name:'Todos'},...workers,{id:'unassigned',name:'Sin asignar'}].map(w=><button type="button" key={w.id} aria-pressed={workerFilter===w.id} onClick={()=>setWorkerFilter(workerFilter===w.id?'ALL':w.id)} className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-bold border ${workerFilter===w.id?'bg-indigo-600 border-indigo-400 text-white':'bg-slate-900 border-slate-700 text-slate-300'}`}>{w.id==='ALL'?'':w.id==='unassigned'?'⚠️ ':workerHeart(w)+' '}{w.name}</button>)}
                     </div>
-                    <p className="r1-mobile-pin-help text-xs text-slate-500">📌 Las misiones fijadas aparecen primero dentro de los filtros elegidos. Solo en tu vista de admin de este navegador.</p>
                     {comfort.warning && <p role="status" className="text-xs text-amber-300">{comfort.warning}</p>}
                     {/* LISTADO DE TARJETAS DE MISIONES DEL CREADOR */}
                     {creatorFilteredMissions.length > 0 ? (
@@ -4050,6 +4046,9 @@
                 {isCreatorSession && creatorTab === 'missions' && <MissionUtilities authUser={authUser} missions={missions} onSelect={selectGlobalMission} onChanged={() => r1.load().catch(e=>showToast(e.message))} />}
                   </div>
                 )}
+                {isCreatorSession && ['finances','ranking'].includes(creatorTab) && <footer className="r1-fx-footer" style={{fontSize:12,lineHeight:1.5,borderTop:'1px solid #253245',paddingTop:8}}>
+                  {isCreatorSession && ['finances','ranking'].includes(creatorTab) && <FXStatus compact fx={fx} period={creatorTab === 'finances' ? financeSelectedMonth : tagStatsPeriod} />}
+                </footer>}
               </div>
             )}
           </main>
