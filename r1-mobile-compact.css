@@ -6,11 +6,11 @@
   .r1-mobile-missions > * + * {margin-top:.625rem!important}
   .r1-mobile-filters {padding:.625rem!important;border-radius:.875rem}
   .r1-mobile-filters button {min-height:44px}
-  .r1-mobile-filter-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
-  .r1-mobile-filter-fields > div {grid-column:1/-1}
-  .r1-mobile-filter-fields input,.r1-mobile-filter-fields select {font-size:16px;min-height:44px;min-width:0;width:100%;padding-top:.5rem;padding-bottom:.5rem}
-  .r1-mobile-mercs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.375rem;padding-bottom:.25rem;scrollbar-width:thin}
-  .r1-mobile-mercs button {flex:none;min-height:44px;font-size:.8125rem;padding:.5rem .625rem}
+  .r1-mobile-missions .r1-mobile-filter-fields {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+  .r1-mobile-missions .r1-mobile-filter-fields > div {grid-column:1/-1}
+  .r1-mobile-missions .r1-mobile-filter-fields input,.r1-mobile-missions .r1-mobile-filter-fields select {font-size:16px;min-height:44px;min-width:0;width:100%;padding-top:.5rem;padding-bottom:.5rem}
+  .r1-mobile-missions .r1-mobile-mercs {display:flex;flex-wrap:nowrap;overflow-x:auto;gap:.375rem;padding-bottom:.25rem;scrollbar-width:thin}
+  .r1-mobile-missions .r1-mobile-mercs button {flex:none;min-height:44px;font-size:.8125rem;padding:.5rem .625rem}
   .r1-mobile-pin-help {line-height:1.35;font-size:.75rem}
   .r1-mobile-missions [data-admin-mission] {padding:.75rem;border-radius:.875rem;box-shadow:none}
   .r1-mobile-missions [data-admin-mission] > * + * {margin-top:.5rem!important}
@@ -34,5 +34,5 @@
 }
 /* Extra narrow screens keep full-width selectors for legibility. */
 @media (max-width:359px) {
-  .r1-mobile-filter-fields,.r1-mobile-missions .r1-mission-actions {grid-template-columns:minmax(0,1fr)}
+  .r1-mobile-missions .r1-mobile-filter-fields,.r1-mobile-missions .r1-mission-actions {grid-template-columns:minmax(0,1fr)}
 }
