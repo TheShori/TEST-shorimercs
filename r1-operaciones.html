@@ -3,6 +3,7 @@
 <head>
 <link rel="stylesheet" href="./r1-mobile.css?v=31" />
 <link rel="stylesheet" href="./r1-mobile-compact.css?v=53" />
+<link rel="stylesheet" href="./r1-design.css?v=57" />
 <style>body.r1-discreet .r1-private,body.r1-discreet .r1-private * {visibility:hidden!important} body.r1-discreet input,body.r1-discreet textarea,body.r1-discreet select {color:transparent!important;text-shadow:none!important} body.r1-discreet .fixed {visibility:hidden!important} body.r1-discreet [title] {pointer-events:none} body.r1-discreet [data-private] {visibility:hidden!important}</style>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -52,8 +53,8 @@
 </head>
 <body class="bg-slate-950 text-slate-100 select-none sm:select-auto">
   <div id="root"></div>
-  <div id="gmerc-test-warning" style="display:none;position:fixed;left:10px;bottom:10px;z-index:9999;max-width:460px;padding:10px 14px;border-radius:10px;background:#7c2d12;color:#fff;font:600 12px/1.4 system-ui;box-shadow:0 6px 18px #0009;pointer-events:none">
-    🧪 TEST · COPIA NAS · PILOTO WHATSAPP
+  <div id="gmerc-test-warning" style="display:none">
+    TEST · Vista de prueba
   </div>
   <script>
     if (location.hostname === 'theshori.github.io' && location.pathname.startsWith('/TEST-shorimercs/')) {
@@ -2547,13 +2548,14 @@
                 )}
               </div>
             ) : (
-              <div className="space-y-6">
-                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow">
+              <div className="r1-design-shell space-y-6">
+                <div className="r1-design-header flex flex-col md:flex-row md:items-center justify-between gap-4 bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow">
                   <div>
-                    <h1 className="text-xl font-extrabold text-white flex items-center gap-2"><Crown className="w-6 h-6 text-emerald-400" /> Panel Maestro del Creador</h1>
-                    <p className="text-xs text-slate-400 mt-1">Protegido con <strong className="text-emerald-400">Firebase Auth</strong> • Cobros en <strong className="text-emerald-400">Euros (€)</strong> (<span className="text-rose-400 font-bold">Bizum</span> / <span className="text-blue-400 font-bold">PayPal</span>).</p>
+                    <div className="r1-design-wordmark">SHORI<span> / </span>MERCS</div>
+                    <h1 className="text-xl font-extrabold text-white flex items-center gap-2">Centro de operaciones</h1>
+                    <p className="text-xs text-slate-400 mt-1">Tus misiones, tu equipo y tus resultados.</p>
                   </div>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="r1-design-header-actions flex flex-wrap items-center gap-2">
                     {renderNotificationBell()}
                     <div className="r1-bot-tools flex items-center gap-2 flex-wrap">
                     <button
@@ -2595,12 +2597,12 @@
                   </div>
                 </div>
 
-                <div className="flex bg-slate-900 p-1 rounded-xl border border-slate-800 max-w-3xl overflow-x-auto no-scrollbar">
-                  <button onClick={() => setCreatorTab('missions')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'missions' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>📋 Gestión de Misiones</button>
-                  <button onClick={() => { setTagStatsPeriod(getSalesCurrentMonth()); setCreatorTab('ranking'); }} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'ranking' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>🏆 Top Ventas y Clientes</button>
-                  <button onClick={() => { setFinanceSelectedMonth(getSalesCurrentMonth()); setCreatorTab('finances'); }} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'finances' ? 'bg-emerald-600 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}>💶 Finanzas Mensuales</button>
-                  <button onClick={() => setCreatorTab('workers')} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center justify-center gap-1.5 ${creatorTab === 'workers' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
-                    <span>👥 Gestión de Mercs</span>
+                <div className="r1-design-nav flex bg-slate-900 p-1 rounded-xl border border-slate-800 max-w-3xl overflow-x-auto no-scrollbar" aria-label="Secciones del panel">
+                  <button onClick={() => setCreatorTab('missions')} aria-current={creatorTab === 'missions' ? 'page' : undefined} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'missions' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}><ListChecks className="w-4 h-4" /> Misiones</button>
+                  <button onClick={() => { setTagStatsPeriod(getSalesCurrentMonth()); setCreatorTab('ranking'); }} aria-current={creatorTab === 'ranking' ? 'page' : undefined} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'ranking' ? 'bg-amber-500 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}><TrendingUp className="w-4 h-4" /> Ventas y clientes</button>
+                  <button onClick={() => { setFinanceSelectedMonth(getSalesCurrentMonth()); setCreatorTab('finances'); }} aria-current={creatorTab === 'finances' ? 'page' : undefined} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap ${creatorTab === 'finances' ? 'bg-emerald-600 text-slate-950 font-extrabold' : 'text-slate-400 hover:text-slate-200'}`}><BarChart3 className="w-4 h-4" /> Finanzas</button>
+                  <button onClick={() => setCreatorTab('workers')} aria-current={creatorTab === 'workers' ? 'page' : undefined} className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold transition whitespace-nowrap flex items-center justify-center gap-1.5 ${creatorTab === 'workers' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:text-slate-200'}`}>
+                    <Users className="w-4 h-4" /><span>Mercs</span>
                     {totalPendingAllWorkersUSD > 0 && (
                       <span className={`px-1.5 py-0.2 rounded text-[10px] font-extrabold ${creatorTab === 'workers' ? 'bg-emerald-400 text-slate-950' : 'bg-emerald-500/20 text-emerald-300'}`}>
                         $<span className="r1-private">{formatMoney(totalPendingAllWorkersUSD)}</span>
